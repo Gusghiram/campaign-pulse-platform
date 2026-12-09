@@ -1,389 +1,976 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="es" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CampaignPulse | Music Label RRSS & Streaming Intelligence</title>
+<title>TAURO · Campaign Pulse - Resultados</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-canvas: #161719;
+  --bg-hero: #202226;
+  --bg-sticky: #131416;
+  --bg-surface: #1E2024;
+  --bg-elevated: #26292E;
+  --bg-navy: #1B263B;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #FFFFFF;
+  --text-secondary: #9FA1A5;
+  --text-muted: #6E7177;
+  --chart-hi: #FFFFFF;
+  --chart-lo: #9FA1A5;
+  --accent-blue: #25467A;
+  --accent-spotify: #22C55E;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  background-color: #090A0F;
-  color: #F8FAFC;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
-.glass-card {
-  background: rgba(18, 21, 33, 0.78);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
 }
-.gradient-text {
-  background: linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #F472B6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+
+.font-mono-num {
+  font-family: 'DM Mono', monospace;
+  font-variant-numeric: tabular-nums;
 }
-.gemini-btn {
-  background: linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #DB2777 100%);
-  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.35);
+
+/* Superficies TAURO */
+.tauro-hero {
+  background: linear-gradient(180deg, #25272C 0%, #1C1E22 100%);
+  border-bottom: 1px solid var(--border-subtle);
 }
-.gemini-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-  box-shadow: 0 6px 24px rgba(124, 58, 237, 0.5);
+
+.tauro-sticky-dock {
+  background-color: rgba(19, 20, 22, 0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-@keyframes geminiPulse {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  50% { transform: scale(1.18) rotate(15deg); opacity: 0.8; }
+
+.tauro-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
 }
+
+.tauro-kpi-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: padding 0.2s ease, border-color 0.15s ease;
+}
+
+.tauro-kpi-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Estado compacto automático al hacer scroll */
+.is-scrolled .tauro-kpi-card {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.is-scrolled .tauro-kpi-val {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin-top: 0.2rem;
+}
+
+.is-scrolled .tauro-kpi-bar-wrap {
+  margin-top: 0.45rem;
+}
+
+.tauro-navy-block {
+  background-color: var(--bg-navy);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tauro-input {
+  background-color: #141518;
+  border: 1px solid var(--border-subtle);
+  color: #FFFFFF;
+  transition: border-color 0.15s ease;
+}
+
+.tauro-input:focus {
+  outline: none;
+  border-color: #FFFFFF;
+}
+
+.tauro-btn-primary {
+  background-color: #FFFFFF;
+  color: #161719;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background-color 0.15s ease;
+}
+
+.tauro-btn-primary:hover:not(:disabled) {
+  background-color: #E5E7EB;
+}
+
+.tauro-pill-btn {
+  background-color: #1A1C20;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E5E7EB;
+  transition: all 0.15s ease;
+}
+
+.tauro-pill-btn:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
+  background-color: #24272D;
+}
+
+/* Segmented Toggle (Gráfica / Tabla) */
+.segmented-shell {
+  background-color: #101113;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  shrink: 0;
+}
+
+.segmented-item {
+  padding: 3px 11px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  color: #9FA1A5;
+  white-space: nowrap;
+}
+
+.segmented-item:hover:not(.active) {
+  color: #FFFFFF;
+}
+
+.segmented-item.active {
+  background-color: #26487D;
+  color: #FFFFFF;
+}
+
+@keyframes tauroPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.65; }
+}
+
 .gemini-spin {
-  animation: geminiPulse 1.2s ease-in-out infinite;
+  animation: tauroPulse 1.1s ease-in-out infinite;
 }
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #090A0F; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+::-webkit-scrollbar-track { background: #131416; }
+::-webkit-scrollbar-thumb { background: #363940; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #525660; }
 </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+<body id="top-anchor" class="min-h-screen antialiased selection:bg-white selection:text-[#161719]">
 
-<!-- 1. LOGIN VIEW -->
-<div id="login-view" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-  <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-  <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"></div>
-  <div class="glass-card w-full max-w-md rounded-2xl p-8 shadow-2xl relative z-10">
-    <div class="flex items-center gap-3 mb-6">
-      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center">
-        <i data-lucide="disc-3" class="w-6 h-6 text-white"></i>
-      </div>
-      <div>
-        <h1 class="text-xl font-bold tracking-tight">Campaign<span class="gradient-text">Pulse</span></h1>
-        <p class="text-xs text-slate-400">Music Label RRSS &amp; Streaming Intelligence</p>
+<!-- ====================================================================== -->
+<!-- 1. LOGIN VIEW (CON WORDMARK HORIZONTAL TAURO_logo_VERSIONES_H2 (1).png) -->
+<!-- ====================================================================== -->
+<div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-[#161719]">
+  <div class="w-full max-w-md rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#1E2024]">
+    <div class="tauro-navy-block border-0 border-b border-white/10 px-8 py-7">
+      <div class="flex flex-col items-center text-center">
+        <!-- Wordmark Horizontal TAURO_logo_VERSIONES_H2 (1).png con respaldo tipográfico -->
+        <div class="w-64 h-20 rounded-xl bg-white/[0.04] border border-white/10 px-5 py-3 shadow-lg flex items-center justify-center mb-4">
+          <img
+            src="TAURO_logo_VERSIONES_H2 (1).png"
+            alt="TAURO On/Offline Solutions"
+            class="w-full h-full object-contain brightness-125"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <div class="hidden flex flex-col items-center justify-center leading-none select-none">
+            <span class="font-display text-2xl font-extrabold tracking-[0.2em] text-[#B8BABC]">TAURO</span>
+            <span class="font-sans text-[8.5px] font-light tracking-[0.26em] text-[#9FA1A5] uppercase mt-1.5">ON/OFFLINE SOLUTIONS</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="font-display text-base font-bold tracking-wider uppercase text-white">Campaign Pulse</span>
+          <span class="text-white/40">·</span>
+          <span class="font-display text-xs font-medium uppercase tracking-widest text-[#D1D3D6]">Resultados</span>
+        </div>
+        <p class="text-xs text-[#D1D3D6]/85 leading-relaxed mt-2">
+          Acceso ejecutivo autorizado para monitoreo de desempeño social, testigos acumulados y evolución de streaming.
+        </p>
       </div>
     </div>
-    <p class="text-sm text-slate-300 mb-6">
-      Sign in with your authorized label or agency credentials to access your artists' social and Spotify performance.
-    </p>
-    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-      <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Authorized Email</label>
-        <input
-          type="email"
-          id="email-input"
-          required
-          placeholder="name@warnermusic.com"
-          class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-        />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Password</label>
-        <div class="relative">
-          <input
-            type="password"
-            id="password-input"
-            required
-            placeholder="••••••••"
-            class="w-full px-4 py-3 pr-11 rounded-xl bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-          />
-          <button
-            type="button"
-            onclick="togglePasswordVisibility()"
-            aria-label="Toggle password visibility"
-            class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-200 transition"
-          >
-            <i id="password-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-      <div id="login-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl"></div>
-      <button
-        type="submit"
-        id="login-btn"
-        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold flex items-center justify-center gap-2 transition"
-      >
-        <span>Access Dashboard</span>
-        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-      </button>
-    </form>
-    <div class="mt-6 pt-6 border-t border-slate-800/80">
-      <p class="text-xs text-slate-400 mb-3 font-medium">Quick Test Account:</p>
-      <button
-        type="button"
-        onclick="fillDemoAccount()"
-        class="w-full px-4 py-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 text-left transition flex items-center justify-between"
-      >
+
+    <div class="p-8">
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <span class="block text-xs font-semibold text-indigo-400">Demo Account (Dummy Data)</span>
-          <span class="text-xs text-slate-300">test@tauromkt.com</span>
+          <label class="block font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5] mb-2">
+            Correo Autorizado
+          </label>
+          <input
+            type="email"
+            id="email-input"
+            required
+            placeholder="nombre@sello.com"
+            class="tauro-input w-full px-4 py-3 rounded-lg text-sm placeholder-[#6E7177]"
+          />
         </div>
-        <span class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 font-medium">Auto-fill</span>
-      </button>
+
+        <div>
+          <label class="block font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5] mb-2">
+            Contraseña
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="password-input"
+              required
+              placeholder="••••••••"
+              class="tauro-input w-full px-4 py-3 pr-11 rounded-lg text-sm placeholder-[#6E7177]"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              aria-label="Mostrar u ocultar contraseña"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-[#9FA1A5] hover:text-white transition"
+            >
+              <i id="password-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden text-xs text-white bg-red-950/70 border border-red-500/40 p-3 rounded-lg"></div>
+
+        <button
+          type="submit"
+          id="login-btn"
+          class="tauro-btn-primary w-full py-3 px-4 rounded-lg text-xs uppercase flex items-center justify-center gap-2 mt-2"
+        >
+          <span>Ingresar al Reporte</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-white/10">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="font-display text-[10px] uppercase tracking-[0.12em] text-[#9FA1A5]">Cuenta de Demostración</span>
+          <span class="font-mono-num text-[10px] text-[#6E7177]">DUMMY DATA</span>
+        </div>
+        <button
+          type="button"
+          onclick="fillDemoAccount()"
+          class="w-full px-4 py-2.5 rounded-lg bg-[#141518] hover:bg-[#26292E] border border-white/10 text-left transition flex items-center justify-between group"
+        >
+          <div>
+            <span class="block text-xs font-semibold text-white">Acceso Demo · Tauro MKT</span>
+            <span class="font-mono-num text-[11px] text-[#9FA1A5]">test@tauromkt.com</span>
+          </div>
+          <span class="font-display text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-white/10 text-white group-hover:bg-white group-hover:text-[#161719] transition">
+            Autocompletar
+          </span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- 2. MAIN DASHBOARD VIEW -->
-<div id="dashboard-view" class="hidden min-h-screen flex flex-col">
-  <header class="glass-card sticky top-0 z-30 border-b border-slate-800 px-6 py-4">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center">
-          <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+<!-- ====================================================================== -->
+<!-- 2. MAIN DASHBOARD VIEW                                                 -->
+<!-- ====================================================================== -->
+<div id="dashboard-view" class="hidden min-h-screen flex flex-col bg-[#161719]">
+
+  <!-- ==================================================================== -->
+  <!-- EDITORIAL HERO HEADER                                                -->
+  <!-- ==================================================================== -->
+  <header class="tauro-hero px-6 pt-6 pb-6">
+    <div class="max-w-7xl mx-auto">
+      <!-- Barra superior de sesión -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-white/[0.06]">
+        <div class="flex items-center gap-2.5 text-[11px] font-display uppercase tracking-[0.16em] text-[#9FA1A5]">
+          <span class="text-white font-bold">TAURO</span>
+          <span>•</span>
+          <span id="hero-eyebrow-artist" class="text-[#D1D3D6] font-semibold">TODOS LOS ARTISTAS</span>
+          <span>•</span>
+          <span>REPORTE DE CAMPAÑA</span>
         </div>
-        <div>
-          <h2 class="text-lg font-bold">Campaign<span class="gradient-text">Pulse</span></h2>
-          <div class="flex items-center gap-2 text-xs text-slate-400">
-            <span id="user-badge-email"></span>
-            <span>•</span>
-            <span id="user-badge-company" class="text-indigo-400 font-semibold"></span>
+
+        <div class="flex items-center gap-3 text-[11px] text-[#9FA1A5]">
+          <span id="user-badge-email" class="font-mono-num hidden sm:inline"></span>
+          <span class="hidden sm:inline text-white/20">|</span>
+          <span id="user-badge-company" class="font-display uppercase tracking-wider text-white/80 font-semibold"></span>
+          <button
+            onclick="logout()"
+            class="ml-2 px-2.5 py-1 rounded bg-white/[0.05] hover:bg-white hover:text-[#161719] text-[#9FA1A5] font-display text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 transition"
+          >
+            <i data-lucide="log-out" class="w-3 h-3"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bloque Principal: Logo a la izquierda + Título "Campaign Pulse - Resultados" + Metadatos -->
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <div class="flex items-center gap-4 sm:gap-5">
+          <!-- Logo TAURO horizontal a la izquierda del título (TAURO_logo_VERSIONES_H2 (1).png) -->
+          <div class="h-14 sm:h-16 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
+            <img
+              src="TAURO_logo_VERSIONES_H2 (1).png"
+              alt="TAURO On/Offline Solutions"
+              class="h-9 sm:h-10 w-auto object-contain brightness-125"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden flex flex-col items-center justify-center leading-none select-none">
+              <span class="font-display text-xl font-extrabold tracking-[0.2em] text-[#B8BABC]">TAURO</span>
+              <span class="font-sans text-[7.5px] font-light tracking-[0.26em] text-[#9FA1A5] uppercase mt-1">ON/OFFLINE SOLUTIONS</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h1 class="font-display text-2xl sm:text-3xl lg:text-[38px] leading-tight tracking-tight">
+              <span class="font-bold text-white">Campaign Pulse</span>
+              <span class="text-[#9FA1A5] mx-2 font-light">-</span>
+              <span class="font-light text-[#D1D3D6]">Resultados</span>
+            </h1>
+            <p id="hero-subtitle" class="text-xs sm:text-sm text-[#9FA1A5] font-normal">
+              Todos los artistas · campaña de contenido multi-plataforma
+            </p>
           </div>
         </div>
+
+        <div class="flex flex-col items-start lg:items-end gap-3 shrink-0">
+          <div class="grid grid-cols-3 divide-x divide-white/10 rounded-xl border border-white/10 bg-[#181A1E]/90 overflow-hidden">
+            <div class="px-4 py-3 min-w-[115px]">
+              <span class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">CORTE</span>
+              <span id="hero-meta-date" class="block font-display text-sm sm:text-base font-bold text-white mt-1">--</span>
+            </div>
+            <div class="px-4 py-3 min-w-[115px]">
+              <span class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">PUBLICACIONES</span>
+              <span id="hero-meta-posts" class="block font-mono-num text-sm sm:text-base font-bold text-white mt-1">0</span>
+            </div>
+            <div class="px-4 py-3 min-w-[115px]">
+              <span class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">TESTIGOS</span>
+              <span id="hero-meta-witnesses" class="block font-display text-sm sm:text-base font-bold text-white mt-1">0 ligas</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="exportCurrentDataToCSV()"
+            class="tauro-pill-btn px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-2"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5 text-[#9FA1A5]"></i>
+            <span>Exportar datos (CSV)</span>
+          </button>
+        </div>
       </div>
-      <div id="global-filters" class="flex flex-wrap items-center gap-3">
+
+      <!-- Barra de Filtros Globales -->
+      <div id="global-filters" class="mt-6 pt-4 border-t border-white/[0.07] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
-          <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Artist</label>
-          <select id="filter-artist" onchange="onArtistChange()" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500"></select>
+          <label class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5] mb-1">Artista</label>
+          <select id="filter-artist" onchange="onArtistChange()" class="tauro-input w-full text-xs rounded-lg px-3 py-2"></select>
         </div>
         <div>
-          <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Campaign / Song</label>
-          <select id="filter-campaign" onchange="applyFilters()" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500"></select>
+          <label class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5] mb-1">Campaña / Sencillo</label>
+          <select id="filter-campaign" onchange="applyFilters()" class="tauro-input w-full text-xs rounded-lg px-3 py-2"></select>
         </div>
         <div>
-          <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Platform</label>
-          <select id="filter-platform" onchange="applyFilters()" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
-            <option value="ALL">All Platforms</option>
+          <label class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5] mb-1">Plataforma</label>
+          <select id="filter-platform" onchange="applyFilters()" class="tauro-input w-full text-xs rounded-lg px-3 py-2">
+            <option value="ALL">Todas las plataformas</option>
           </select>
         </div>
         <div>
-          <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Snapshot Date</label>
-          <select id="filter-date" onchange="applyFilters()" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
-            <option value="LATEST">Latest Snapshot (Deduplicated)</option>
+          <label class="block font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5] mb-1">Corte / Snapshot</label>
+          <select id="filter-date" onchange="applyFilters()" class="tauro-input w-full text-xs rounded-lg px-3 py-2">
+            <option value="LATEST">Último corte (Deduplicado)</option>
           </select>
         </div>
-        <button onclick="logout()" class="mt-4 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-xs text-slate-300 flex items-center gap-1.5 transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span>Exit</span>
-        </button>
       </div>
-    </div>
-    <div class="max-w-7xl mx-auto mt-4 pt-3 border-t border-slate-800/80 flex gap-2 overflow-x-auto">
-      <button onclick="switchTab('rrss')" id="tab-btn-rrss" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white flex items-center gap-2">
-        <i data-lucide="share-2" class="w-4 h-4"></i> RRSS Performance
-      </button>
-      <button onclick="switchTab('streams')" id="tab-btn-streams" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800/60 text-slate-300 hover:bg-slate-800 flex items-center gap-2">
-        <i data-lucide="music" class="w-4 h-4"></i> Spotify Streaming
-      </button>
-      <button onclick="switchTab('compare')" id="tab-btn-compare" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800/60 text-slate-300 hover:bg-slate-800 flex items-center gap-2">
-        <i data-lucide="git-compare" class="w-4 h-4"></i> Campaign Comparison
-      </button>
-      <button onclick="switchTab('insights')" id="tab-btn-insights" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800/60 text-slate-300 hover:bg-slate-800 flex items-center gap-2">
-        <i data-lucide="sparkles" class="w-4 h-4"></i> Campaign Insights
-      </button>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
-    <!-- TAB 1: RRSS PERFORMANCE -->
-    <section id="tab-rrss" class="space-y-6">
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Active Posts (Unique)</span>
-          <p id="kpi-posts" class="text-2xl font-extrabold text-white mt-1">0</p>
-          <span id="kpi-snapshots-note" class="text-[11px] text-indigo-400"></span>
+  <!-- ==================================================================== -->
+  <!-- STICKY DOCK: CHIPS DE NAVEGACIÓN + KPIs TOTALES SIEMPRE VISIBLES     -->
+  <!-- ==================================================================== -->
+  <div id="sticky-dock" class="tauro-sticky-dock sticky top-0 z-40 px-6 py-3.5 shadow-2xl">
+    <div class="max-w-7xl mx-auto space-y-3">
+
+      <!-- Fila 1: Chips de Sección + Selector Global (Gráficas / Tablas) + Navegación -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            <button onclick="switchTab('rrss')" id="tab-btn-rrss" class="tab-btn px-3.5 py-1.5 rounded-full font-display text-[11px] font-semibold uppercase tracking-wider bg-[#26487D] text-white flex items-center gap-1.5 transition">
+              <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i> RRSS
+            </button>
+            <button onclick="switchTab('streams')" id="tab-btn-streams" class="tab-btn px-3.5 py-1.5 rounded-full font-display text-[11px] font-semibold uppercase tracking-wider bg-[#1E2024] text-[#9FA1A5] hover:text-white border border-white/10 flex items-center gap-1.5 transition">
+              <i data-lucide="disc" class="w-3.5 h-3.5"></i> Spotify
+            </button>
+            <button onclick="switchTab('compare')" id="tab-btn-compare" class="tab-btn px-3.5 py-1.5 rounded-full font-display text-[11px] font-semibold uppercase tracking-wider bg-[#1E2024] text-[#9FA1A5] hover:text-white border border-white/10 flex items-center gap-1.5 transition">
+              <i data-lucide="git-compare" class="w-3.5 h-3.5"></i> Comparativa
+            </button>
+            <button onclick="switchTab('insights')" id="tab-btn-insights" class="tab-btn px-3.5 py-1.5 rounded-full font-display text-[11px] font-semibold uppercase tracking-wider bg-[#1E2024] text-[#9FA1A5] hover:text-white border border-white/10 flex items-center gap-1.5 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Resumen AI
+            </button>
+          </div>
+
+          <span class="hidden md:inline text-white/15">|</span>
+
+          <!-- Toggle Global VISTA: Gráficas / Tablas -->
+          <div class="flex items-center gap-2">
+            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">TODO</span>
+            <div class="segmented-shell" role="group" aria-label="Alternar todas las vistas entre Gráficas y Tablas">
+              <button
+                type="button"
+                id="btn-view-charts"
+                onclick="setAllChartsMode('charts')"
+                class="segmented-item active"
+              >
+                Gráficas
+              </button>
+              <button
+                type="button"
+                id="btn-view-tables"
+                onclick="setAllChartsMode('tables')"
+                class="segmented-item"
+              >
+                Tablas
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="scrollToWitnesses()"
+            class="text-xs font-medium text-[#D1D3D6] hover:text-white flex items-center gap-1 px-2 py-1 rounded hover:bg-white/[0.05] transition"
+          >
+            <span>Ir a testigos</span>
+            <span class="text-[#9FA1A5]">↓</span>
+          </button>
         </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Total Views</span>
-          <p id="kpi-views" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
-          <span class="text-[11px] text-slate-500">Video &amp; Reel Plays</span>
-        </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Total Likes</span>
-          <p id="kpi-likes" class="text-2xl font-extrabold text-pink-400 mt-1">0</p>
-          <span class="text-[11px] text-slate-500">Hearts &amp; Reactions</span>
-        </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Comments</span>
-          <p id="kpi-comments" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
-          <span class="text-[11px] text-slate-500">Audience Replies</span>
-        </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Shares &amp; Saves</span>
-          <p id="kpi-shares-saves" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
-          <span class="text-[11px] text-slate-500">Virality Signals</span>
-        </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Engagement Rate</span>
-          <p id="kpi-er" class="text-2xl font-extrabold text-purple-400 mt-1">0.0%</p>
-          <span class="text-[11px] text-slate-500">Interactions / Views</span>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="scrollToTop()"
+            title="Volver al encabezado superior"
+            class="tauro-pill-btn px-3 py-1 rounded-full text-[11px] font-medium flex items-center gap-1"
+          >
+            <span>↑</span>
+            <span>Arriba</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="resetAllFilters()"
+            class="tauro-pill-btn px-3.5 py-1 rounded-full text-[11px] font-medium"
+          >
+            Restablecer
+          </button>
         </div>
       </div>
 
-      <!-- ROW 1: VIEWS TILE -->
-      <div class="glass-card p-5 rounded-xl">
+      <!-- Fila 2: 6 Tarjetas de KPIs Totales Estáticas -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2.5 border-t border-white/[0.06]">
+        <div class="tauro-kpi-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">VISTAS</span>
+            <p id="kpi-views" class="tauro-kpi-val font-display text-2xl sm:text-[26px] font-bold text-white mt-1">0</p>
+            <span id="kpi-avg-views" class="font-mono-num text-[11px] text-[#9FA1A5] mt-0.5 block truncate">~0 por publicación</span>
+          </div>
+          <div class="tauro-kpi-bar-wrap w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden">
+            <div class="h-full bg-white rounded-full" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="tauro-kpi-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">INTERACCIONES</span>
+            <p id="kpi-interactions" class="tauro-kpi-val font-display text-2xl sm:text-[26px] font-bold text-white mt-1">0</p>
+            <span id="kpi-er" class="font-mono-num text-[11px] text-[#9FA1A5] mt-0.5 block truncate">0.0% de las vistas</span>
+          </div>
+          <div class="tauro-kpi-bar-wrap w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-bar-er" class="h-full bg-[#9FA1A5] rounded-full" style="width: 22%"></div>
+          </div>
+        </div>
+
+        <div class="tauro-kpi-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">LIKES</span>
+            <p id="kpi-likes" class="tauro-kpi-val font-display text-2xl sm:text-[26px] font-bold text-white mt-1">0</p>
+            <span id="kpi-likes-pct" class="font-mono-num text-[11px] text-[#9FA1A5] mt-0.5 block truncate">0.0% de las vistas</span>
+          </div>
+          <div class="tauro-kpi-bar-wrap w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-bar-likes" class="h-full bg-[#9FA1A5] rounded-full" style="width: 16%"></div>
+          </div>
+        </div>
+
+        <div class="tauro-kpi-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">COMPARTIDOS / GUARD.</span>
+            <p id="kpi-shares-saves" class="tauro-kpi-val font-display text-2xl sm:text-[26px] font-bold text-white mt-1">0</p>
+            <span id="kpi-shares-pct" class="font-mono-num text-[11px] text-[#9FA1A5] mt-0.5 block truncate">0.0% de las vistas</span>
+          </div>
+          <div class="tauro-kpi-bar-wrap w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-bar-shares" class="h-full bg-[#9FA1A5] rounded-full" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <div class="tauro-kpi-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">COMENTARIOS</span>
+            <p id="kpi-comments" class="tauro-kpi-val font-display text-2xl sm:text-[26px] font-bold text-white mt-1">0</p>
+            <span id="kpi-comments-pct" class="font-mono-num text-[11px] text-[#9FA1A5] mt-0.5 block truncate">0.0% de las vistas</span>
+          </div>
+          <div class="tauro-kpi-bar-wrap w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-bar-comments" class="h-full bg-[#6E7177] rounded-full" style="width: 5%"></div>
+          </div>
+        </div>
+
+        <div class="tauro-kpi-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">PUBLICACIONES</span>
+            <p id="kpi-posts" class="tauro-kpi-val font-display text-2xl sm:text-[26px] font-bold text-white mt-1">0</p>
+            <span id="kpi-snapshots-note" class="font-mono-num text-[11px] text-[#9FA1A5] mt-0.5 block truncate">0 registros</span>
+          </div>
+          <div class="tauro-kpi-bar-wrap w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden">
+            <div class="h-full bg-[#9FA1A5] rounded-full" style="width: 65%"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MAIN CONTENT AREA                                                    -->
+  <!-- ==================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+
+    <!-- ================================================================== -->
+    <!-- TAB 1: RRSS PERFORMANCE                                            -->
+    <!-- ================================================================== -->
+    <section id="tab-rrss" class="space-y-6">
+
+      <!-- BLOQUE 1: VIEWS (CON TOGGLE INDIVIDUAL POR GRÁFICA) -->
+      <div class="tauro-card p-6 rounded-xl">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3.5 mb-5">
+          <div>
+            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">01 · ALCANCE Y VISUALIZACIONES</span>
+            <h3 class="font-display text-base font-bold text-white mt-0.5">Distribución y Evolución de Views</h3>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          <div class="flex flex-col lg:border-r lg:border-slate-800/80 lg:pr-6">
-            <h3 class="text-sm font-bold text-white mb-1">Views by Platform</h3>
-            <p class="text-xs text-slate-400 mb-4">Share of total views across channels</p>
-            <div class="relative flex-1 min-h-[300px]">
+          <!-- GRÁFICA 1: Share por Plataforma -->
+          <div class="flex flex-col lg:border-r lg:border-white/10 lg:pr-6">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <h4 class="font-display text-xs font-bold uppercase tracking-wider text-white mb-0.5">Share por Plataforma</h4>
+                <p class="text-xs text-[#9FA1A5]">Participación porcentual de views</p>
+              </div>
+              <div class="segmented-shell" data-card-toggle="views-share">
+                <button type="button" onclick="toggleSingleCard('views-share', 'charts')" class="segmented-item active">Gráfica</button>
+                <button type="button" onclick="toggleSingleCard('views-share', 'tables')" class="segmented-item">Tabla</button>
+              </div>
+            </div>
+
+            <div id="views-share-charts" class="relative flex-1 min-h-[280px]">
               <canvas id="chart-platform-share"></canvas>
             </div>
+
+            <div id="views-share-tables" class="hidden flex-1 overflow-x-auto rounded-lg border border-white/10">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider border-b border-white/10">
+                  <tr>
+                    <th class="py-2.5 px-3">Plataforma</th>
+                    <th class="py-2.5 px-3 text-right">Piezas</th>
+                    <th class="py-2.5 px-3 text-right">Views</th>
+                    <th class="py-2.5 px-3 text-right">Share</th>
+                  </tr>
+                </thead>
+                <tbody id="table-views-platform-body" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
           </div>
+
           <div class="lg:col-span-2 flex flex-col gap-5">
-            <div class="border-b border-slate-800/80 pb-5">
-              <h3 class="text-sm font-bold text-white mb-1">Views Snapshot Evolution (Total)</h3>
-              <p class="text-xs text-slate-400 mb-3">Cumulative views across cut dates</p>
-              <div class="relative h-48">
+            <!-- GRÁFICA 2: Evolución Acumulada Total -->
+            <div class="border-b border-white/10 pb-5">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="font-display text-xs font-bold uppercase tracking-wider text-white mb-0.5">Evolución Acumulada Total</h4>
+                  <p class="text-xs text-[#9FA1A5]">Trayectoria consolidada por fecha de corte</p>
+                </div>
+                <div class="segmented-shell" data-card-toggle="views-total">
+                  <button type="button" onclick="toggleSingleCard('views-total', 'charts')" class="segmented-item active">Gráfica</button>
+                  <button type="button" onclick="toggleSingleCard('views-total', 'tables')" class="segmented-item">Tabla</button>
+                </div>
+              </div>
+
+              <div id="views-total-charts" class="relative h-48">
                 <canvas id="chart-rrss-timeline"></canvas>
               </div>
+
+              <div id="views-total-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-48">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10">
+                    <tr>
+                      <th class="py-2 px-4">Fecha Corte</th>
+                      <th class="py-2 px-4 text-right">Views Acumuladas</th>
+                      <th class="py-2 px-4 text-right">Delta vs Anterior</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-views-timeline-body" class="divide-y divide-white/5"></tbody>
+                </table>
+              </div>
             </div>
+
+            <!-- GRÁFICA 3: Evolución por Plataforma (Views) -->
             <div>
-              <h3 class="text-sm font-bold text-white mb-1">Views Snapshot Evolution by Platform</h3>
-              <p class="text-xs text-slate-400 mb-3">Cumulative views per platform across cut dates</p>
-              <div class="relative h-48">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="font-display text-xs font-bold uppercase tracking-wider text-white mb-0.5">Evolución por Plataforma</h4>
+                  <p class="text-xs text-[#9FA1A5]">Comparativo de crecimiento por canal social</p>
+                </div>
+                <div class="segmented-shell" data-card-toggle="views-plat-evo">
+                  <button type="button" onclick="toggleSingleCard('views-plat-evo', 'charts')" class="segmented-item active">Gráfica</button>
+                  <button type="button" onclick="toggleSingleCard('views-plat-evo', 'tables')" class="segmented-item">Tabla</button>
+                </div>
+              </div>
+
+              <div id="views-plat-evo-charts" class="relative h-48">
                 <canvas id="chart-views-platform-timeline"></canvas>
               </div>
+
+              <div id="views-plat-evo-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-48">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead id="table-views-plat-evo-head" class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10"></thead>
+                  <tbody id="table-views-plat-evo-body" class="divide-y divide-white/5"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ROW 2: INTERACTIONS TILE -->
-      <div class="glass-card p-5 rounded-xl">
+      <!-- BLOQUE 2: INTERACCIONES (CON TOGGLE INDIVIDUAL POR GRÁFICA) -->
+      <div class="tauro-card p-6 rounded-xl">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3.5 mb-5">
+          <div>
+            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">02 · INTERACCIÓN Y RESPUESTA</span>
+            <h3 class="font-display text-base font-bold text-white mt-0.5">Distribución y Evolución de Interacciones</h3>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          <div class="flex flex-col lg:border-r lg:border-slate-800/80 lg:pr-6">
-            <h3 class="text-sm font-bold text-white mb-1">Interactions by Platform</h3>
-            <p class="text-xs text-slate-400 mb-4">Share of likes, comments, shares &amp; saves</p>
-            <div class="relative flex-1 min-h-[300px]">
+          <!-- GRÁFICA 4: Interacciones por Plataforma -->
+          <div class="flex flex-col lg:border-r lg:border-white/10 lg:pr-6">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <h4 class="font-display text-xs font-bold uppercase tracking-wider text-white mb-0.5">Interacciones por Plataforma</h4>
+                <p class="text-xs text-[#9FA1A5]">Peso de cada canal en el total</p>
+              </div>
+              <div class="segmented-shell" data-card-toggle="inter-share">
+                <button type="button" onclick="toggleSingleCard('inter-share', 'charts')" class="segmented-item active">Gráfica</button>
+                <button type="button" onclick="toggleSingleCard('inter-share', 'tables')" class="segmented-item">Tabla</button>
+              </div>
+            </div>
+
+            <div id="inter-share-charts" class="relative flex-1 min-h-[280px]">
               <canvas id="chart-platform-interactions"></canvas>
             </div>
+
+            <div id="inter-share-tables" class="hidden flex-1 overflow-x-auto rounded-lg border border-white/10">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider border-b border-white/10">
+                  <tr>
+                    <th class="py-2.5 px-3">Plataforma</th>
+                    <th class="py-2.5 px-3 text-right">Acciones</th>
+                    <th class="py-2.5 px-3 text-right">Share</th>
+                    <th class="py-2.5 px-3 text-right">ER</th>
+                  </tr>
+                </thead>
+                <tbody id="table-interactions-platform-body" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
           </div>
+
           <div class="lg:col-span-2 flex flex-col gap-5">
-            <div class="border-b border-slate-800/80 pb-5">
-              <h3 class="text-sm font-bold text-white mb-1">Interactions Snapshot Evolution (Total)</h3>
-              <p class="text-xs text-slate-400 mb-3">Cumulative interactions across cut dates</p>
-              <div class="relative h-48">
+            <!-- GRÁFICA 5: Interacciones Acumuladas (Total) -->
+            <div class="border-b border-white/10 pb-5">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="font-display text-xs font-bold uppercase tracking-wider text-white mb-0.5">Interacciones Acumuladas (Total)</h4>
+                  <p class="text-xs text-[#9FA1A5]">Curva histórica consolidada</p>
+                </div>
+                <div class="segmented-shell" data-card-toggle="inter-total">
+                  <button type="button" onclick="toggleSingleCard('inter-total', 'charts')" class="segmented-item active">Gráfica</button>
+                  <button type="button" onclick="toggleSingleCard('inter-total', 'tables')" class="segmented-item">Tabla</button>
+                </div>
+              </div>
+
+              <div id="inter-total-charts" class="relative h-48">
                 <canvas id="chart-interactions-timeline"></canvas>
               </div>
+
+              <div id="inter-total-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-48">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10">
+                    <tr>
+                      <th class="py-2 px-4">Fecha Corte</th>
+                      <th class="py-2 px-4 text-right">Interacciones Acum.</th>
+                      <th class="py-2 px-4 text-right">Delta vs Anterior</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-interactions-timeline-body" class="divide-y divide-white/5"></tbody>
+                </table>
+              </div>
             </div>
+
+            <!-- GRÁFICA 6: Interacciones por Plataforma (Evolución) -->
             <div>
-              <h3 class="text-sm font-bold text-white mb-1">Interactions Snapshot Evolution by Platform</h3>
-              <p class="text-xs text-slate-400 mb-3">Cumulative interactions per platform across cut dates</p>
-              <div class="relative h-48">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="font-display text-xs font-bold uppercase tracking-wider text-white mb-0.5">Interacciones por Plataforma</h4>
+                  <p class="text-xs text-[#9FA1A5]">Desglose temporal por canal</p>
+                </div>
+                <div class="segmented-shell" data-card-toggle="inter-plat-evo">
+                  <button type="button" onclick="toggleSingleCard('inter-plat-evo', 'charts')" class="segmented-item active">Gráfica</button>
+                  <button type="button" onclick="toggleSingleCard('inter-plat-evo', 'tables')" class="segmented-item">Tabla</button>
+                </div>
+              </div>
+
+              <div id="inter-plat-evo-charts" class="relative h-48">
                 <canvas id="chart-interactions-platform-timeline"></canvas>
+              </div>
+
+              <div id="inter-plat-evo-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-48">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead id="table-inter-plat-evo-head" class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10"></thead>
+                  <tbody id="table-inter-plat-evo-body" class="divide-y divide-white/5"></tbody>
+                </table>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ROW 3: ENGAGEMENT RATE BY PLATFORM + ENGAGEMENT BREAKDOWN -->
+      <!-- BLOQUE 3: ENGAGEMENT RATE & DESGLOSE DE MÉTRICAS (CADA UNO CON SU TOGGLE) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="glass-card p-5 rounded-xl">
-          <h3 class="text-sm font-bold text-white mb-1">Engagement Rate by Platform Over Time</h3>
-          <p class="text-xs text-slate-400 mb-4">Historical engagement rate (Interactions / Views) per channel</p>
-          <div class="h-72">
+        <!-- GRÁFICA 7: Engagement Rate por Plataforma -->
+        <div class="tauro-card p-6 rounded-xl">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">03 · EFICIENCIA ORGÁNICA</span>
+              <h3 class="font-display text-sm font-bold text-white mt-0.5 mb-0.5">Engagement Rate por Plataforma</h3>
+              <p class="text-xs text-[#9FA1A5]">Relación histórica Interacciones / Views (%)</p>
+            </div>
+            <div class="segmented-shell" data-card-toggle="er-plat">
+              <button type="button" onclick="toggleSingleCard('er-plat', 'charts')" class="segmented-item active">Gráfica</button>
+              <button type="button" onclick="toggleSingleCard('er-plat', 'tables')" class="segmented-item">Tabla</button>
+            </div>
+          </div>
+
+          <div id="er-plat-charts" class="h-72">
             <canvas id="chart-er-platform-timeline"></canvas>
           </div>
+
+          <div id="er-plat-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-72">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead id="table-er-plat-head" class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10"></thead>
+              <tbody id="table-er-plat-body" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="glass-card p-5 rounded-xl">
-          <h3 class="text-sm font-bold text-white mb-1">Engagement Breakdown by Metric</h3>
-          <p class="text-xs text-slate-400 mb-4">Volume and % share of total engagement actions</p>
-          <div class="h-72">
+
+        <!-- GRÁFICA 8: Desglose por Tipo de Interacción -->
+        <div class="tauro-card p-6 rounded-xl">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">04 · COMPOSICIÓN DE ACCIONES</span>
+              <h3 class="font-display text-sm font-bold text-white mt-0.5 mb-0.5">Desglose por Tipo de Interacción</h3>
+              <p class="text-xs text-[#9FA1A5]">Volumen absoluto y participación sobre el total</p>
+            </div>
+            <div class="segmented-shell" data-card-toggle="eng-breakdown">
+              <button type="button" onclick="toggleSingleCard('eng-breakdown', 'charts')" class="segmented-item active">Gráfica</button>
+              <button type="button" onclick="toggleSingleCard('eng-breakdown', 'tables')" class="segmented-item">Tabla</button>
+            </div>
+          </div>
+
+          <div id="eng-breakdown-charts" class="h-72">
             <canvas id="chart-engagement-breakdown"></canvas>
+          </div>
+
+          <div id="eng-breakdown-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-72">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10">
+                <tr>
+                  <th class="py-2.5 px-4">Métrica</th>
+                  <th class="py-2.5 px-4 text-right">Volumen Acumulado</th>
+                  <th class="py-2.5 px-4 text-right">% de Interacciones</th>
+                </tr>
+              </thead>
+              <tbody id="table-engagement-breakdown-body" class="divide-y divide-white/5"></tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      <!-- POST-LEVEL CUMULATIVE PERFORMANCE EXPLORER -->
-      <div class="glass-card rounded-xl overflow-hidden">
-        <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <!-- TABLA DE TESTIGOS (ANCLA DE NAVEGACIÓN DIRECTA) -->
+      <div id="witnesses-section" class="scroll-mt-52 tauro-card rounded-xl overflow-hidden">
+        <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4 bg-[#191B1F]">
           <div>
-            <h3 class="text-sm font-bold text-white">Post-Level Cumulative Performance Explorer</h3>
-            <p class="text-xs text-slate-400">All-time cumulative metrics per post URL across all tracked snapshots</p>
+            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">05 · TABLA DE TESTIGOS</span>
+            <h3 class="font-display text-sm font-bold text-white mt-0.5">Explorador de Desempeño Acumulado por URL</h3>
           </div>
-          <input
-            type="text"
-            id="post-search"
-            oninput="renderPostsTable()"
-            placeholder="Search URL, campaign, or platform..."
-            class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-indigo-500 focus:outline-none"
-          />
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input
+              type="text"
+              id="post-search"
+              oninput="renderPostsTable()"
+              placeholder="Filtrar URL, campaña o plataforma..."
+              class="tauro-input px-3.5 py-1.5 rounded-lg text-xs min-w-[230px]"
+            />
+            <button
+              type="button"
+              onclick="scrollToTop()"
+              class="tauro-pill-btn px-3 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1"
+            >
+              <span>↑</span>
+              <span>Subir</span>
+            </button>
+          </div>
         </div>
-        <div class="overflow-x-auto max-h-96">
+
+        <div class="overflow-x-auto max-h-[460px]">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-900/90 text-slate-400 sticky top-0">
+            <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-white/10">
               <tr>
-                <th class="p-3">Artist &amp; Campaign</th>
-                <th class="p-3">Platform</th>
-                <th class="p-3 text-right">Cumulative Views</th>
-                <th class="p-3 text-right">Cumulative Likes</th>
-                <th class="p-3 text-right">Comments</th>
-                <th class="p-3 text-right">Shares/Saves</th>
-                <th class="p-3 text-right">Eng. Rate</th>
-                <th class="p-3 text-center">Post Link</th>
+                <th class="py-3 px-4">Artista &amp; Campaña</th>
+                <th class="py-3 px-4">Plataforma</th>
+                <th class="py-3 px-4 text-right">Views Acum.</th>
+                <th class="py-3 px-4 text-right">Likes Acum.</th>
+                <th class="py-3 px-4 text-right">Comentarios</th>
+                <th class="py-3 px-4 text-right">Shares / Guardados</th>
+                <th class="py-3 px-4 text-right">Eng. Rate</th>
+                <th class="py-3 px-4 text-center">Testigo</th>
               </tr>
             </thead>
-            <tbody id="posts-table-body" class="divide-y divide-slate-800/60"></tbody>
+            <tbody id="posts-table-body" class="divide-y divide-white/5"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: SPOTIFY STREAMING PERFORMANCE -->
+    <!-- ================================================================== -->
+    <!-- TAB 2: SPOTIFY STREAMING PERFORMANCE                               -->
+    <!-- ================================================================== -->
     <section id="tab-streams" class="hidden space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Tracked Period Streams</span>
-          <p id="stream-kpi-period" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
-          <span class="text-[11px] text-slate-500">Sum of daily streams</span>
+        <div class="tauro-navy-block p-5 rounded-xl">
+          <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">Streams en Periodo</span>
+          <p id="stream-kpi-period" class="font-mono-num text-2xl font-medium text-white mt-1.5">0</p>
+          <span class="text-[11px] text-[#22C55E] mt-1 block font-medium">Suma de cortes diarios</span>
         </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Latest Accumulated Streams</span>
-          <p id="stream-kpi-acc" class="text-2xl font-extrabold text-white mt-1">0</p>
-          <span class="text-[11px] text-slate-500">All-time track total</span>
+
+        <div class="tauro-card p-5 rounded-xl">
+          <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">Streams Acumulados</span>
+          <p id="stream-kpi-acc" class="font-mono-num text-2xl font-medium text-white mt-1.5">0</p>
+          <span class="text-[11px] text-[#6E7177] mt-1 block">Total histórico del track</span>
         </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Avg. Daily Streams</span>
-          <p id="stream-kpi-avg" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
-          <span class="text-[11px] text-slate-500">Per active day</span>
+
+        <div class="tauro-card p-5 rounded-xl">
+          <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">Promedio Diario</span>
+          <p id="stream-kpi-avg" class="font-mono-num text-2xl font-medium text-white mt-1.5">0</p>
+          <span class="text-[11px] text-[#6E7177] mt-1 block">Por corte activo</span>
         </div>
-        <div class="glass-card p-4 rounded-xl">
-          <span class="text-xs text-slate-400">Peak Streaming Day</span>
-          <p id="stream-kpi-peak" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
-          <span id="stream-kpi-peak-date" class="text-[11px] text-slate-400">-</span>
+
+        <div class="tauro-card p-5 rounded-xl">
+          <span class="block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9FA1A5]">Pico Máximo</span>
+          <p id="stream-kpi-peak" class="font-mono-num text-2xl font-medium text-white mt-1.5">0</p>
+          <span id="stream-kpi-peak-date" class="font-mono-num text-[11px] text-[#9FA1A5] mt-1 block">-</span>
         </div>
       </div>
-      <div class="glass-card p-5 rounded-xl">
-        <h3 class="text-sm font-bold text-white mb-1">Daily vs. Accumulated Spotify Streams</h3>
-        <p class="text-xs text-slate-400 mb-4">Bars indicate daily stream velocity; line indicates cumulative</p>
-        <div class="h-80">
+
+      <!-- GRÁFICA 9: Spotify Velocidad Diaria vs Curva Acumulada (CON TOGGLE INDIVIDUAL) -->
+      <div class="tauro-card p-6 rounded-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5 mb-5">
+          <div>
+            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">SPOTIFY ANALYTICS</span>
+            <h3 class="font-display text-base font-bold text-white mt-0.5">Velocidad Diaria vs. Curva Acumulada</h3>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="hidden sm:flex items-center gap-4 text-[11px] text-[#9FA1A5]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#22C55E] inline-block"></span> Streams Diarios</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span> Acumulado Total</span>
+            </div>
+            <div class="segmented-shell" data-card-toggle="spotify-main">
+              <button type="button" onclick="toggleSingleCard('spotify-main', 'charts')" class="segmented-item active">Gráfica</button>
+              <button type="button" onclick="toggleSingleCard('spotify-main', 'tables')" class="segmented-item">Tabla</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="spotify-main-charts" class="h-80">
           <canvas id="chart-streams-main"></canvas>
+        </div>
+
+        <div id="spotify-main-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-[380px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10">
+              <tr>
+                <th class="py-3 px-4">Fecha</th>
+                <th class="py-3 px-4">Artista</th>
+                <th class="py-3 px-4">Track</th>
+                <th class="py-3 px-4 text-right">Streams Diarios</th>
+                <th class="py-3 px-4 text-right">Streams Acumulados</th>
+              </tr>
+            </thead>
+            <tbody id="table-streams-body" class="divide-y divide-white/5"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: CAMPAIGN COMPARISON (MULTI-DAY) -->
+    <!-- ================================================================== -->
+    <!-- TAB 3: CAMPAIGN COMPARISON (MULTI-DAY)                             -->
+    <!-- ================================================================== -->
     <section id="tab-compare" class="hidden space-y-6">
-      <div class="glass-card p-6 rounded-xl space-y-5">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
+      <div class="tauro-card p-6 rounded-xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
           <div>
-            <h3 class="text-base font-bold text-white">Campaign Comparison</h3>
-            <p class="text-xs text-slate-400 mt-1">
-              Compare multi-day campaign &amp; artist trajectories aligned from <strong>Day 1</strong> over your selected day window.
+            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9FA1A5]">BENCHMARKING MULTI-DÍA</span>
+            <h3 class="font-display text-base font-bold text-white mt-0.5">Comparativa de Trayectorias desde Día 1</h3>
+            <p class="text-xs text-[#9FA1A5] mt-1">
+              Alineación cronológica desde el lanzamiento (<strong class="text-white">Día 1</strong>) dentro de la ventana seleccionada.
             </p>
           </div>
+
           <div class="flex flex-wrap items-end gap-3">
             <div>
-              <label class="block text-[10px] uppercase tracking-wider text-sky-400 font-bold mb-1">Days to Compare</label>
+              <label class="block font-display text-[10px] uppercase tracking-[0.12em] text-[#9FA1A5] font-semibold mb-1">Ventana de Días</label>
               <div class="flex items-center gap-2">
-                <select id="compare-days-preset" onchange="onCompareDaysPresetChange()" class="bg-slate-900 border border-sky-500/50 text-xs text-white font-semibold rounded-lg px-3 py-2 focus:outline-none focus:border-sky-400">
-                  <option value="7">First 7 Days</option>
-                  <option value="14" selected>First 14 Days</option>
-                  <option value="21">First 21 Days</option>
-                  <option value="30">First 30 Days</option>
-                  <option value="60">First 60 Days</option>
-                  <option value="90">First 90 Days</option>
-                  <option value="ALL">All Tracked Days</option>
-                  <option value="CUSTOM">Custom Days...</option>
+                <select id="compare-days-preset" onchange="onCompareDaysPresetChange()" class="tauro-input text-xs font-semibold rounded-lg px-3 py-2">
+                  <option value="7">Primeros 7 Días</option>
+                  <option value="14" selected>Primeros 14 Días</option>
+                  <option value="21">Primeros 21 Días</option>
+                  <option value="30">Primeros 30 Días</option>
+                  <option value="60">Primeros 60 Días</option>
+                  <option value="90">Primeros 90 Días</option>
+                  <option value="ALL">Todos los Días</option>
+                  <option value="CUSTOM">Personalizado...</option>
                 </select>
                 <div id="compare-custom-days-wrap" class="hidden flex items-center gap-1.5">
                   <input
@@ -393,22 +980,22 @@ body {
                     max="365"
                     value="14"
                     oninput="renderComparisonView()"
-                    class="w-20 bg-slate-900 border border-sky-500/50 text-xs text-white font-semibold rounded-lg px-2.5 py-2 focus:outline-none focus:border-sky-400"
+                    class="tauro-input font-mono-num w-20 text-xs font-semibold rounded-lg px-2.5 py-2"
                   />
-                  <span class="text-xs text-slate-400">days</span>
+                  <span class="text-xs text-[#9FA1A5]">días</span>
                 </div>
               </div>
             </div>
 
-            <div class="min-w-[220px]">
-              <label class="block text-[10px] uppercase tracking-wider text-indigo-400 font-bold mb-1">Metric (Select One)</label>
-              <select id="compare-metric" onchange="renderComparisonView()" class="w-full bg-slate-900 border border-indigo-500/50 text-xs text-white font-semibold rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400">
+            <div class="min-w-[230px]">
+              <label class="block font-display text-[10px] uppercase tracking-[0.12em] text-[#9FA1A5] font-semibold mb-1">Métrica de Comparación</label>
+              <select id="compare-metric" onchange="renderComparisonView()" class="tauro-input w-full text-xs font-semibold rounded-lg px-3 py-2">
                 <option value="views">Total Views (RRSS)</option>
-                <option value="streams">Daily Spotify Streams</option>
-                <option value="accumulated_streams">Accumulated Spotify Streams</option>
+                <option value="streams">Streams Diarios (Spotify)</option>
+                <option value="accumulated_streams">Streams Acumulados (Spotify)</option>
                 <option value="likes">Total Likes (RRSS)</option>
-                <option value="comments">Total Comments (RRSS)</option>
-                <option value="shares">Shares &amp; Saves (RRSS)</option>
+                <option value="comments">Total Comentarios (RRSS)</option>
+                <option value="shares">Shares &amp; Guardados (RRSS)</option>
                 <option value="engagement_rate">Engagement Rate (%)</option>
               </select>
             </div>
@@ -416,57 +1003,75 @@ body {
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-300">Select Artists &amp; Campaigns to Compare:</span>
-            <div class="flex gap-2 text-[11px]">
-              <button onclick="toggleAllCompareItems(true)" class="text-indigo-400 hover:underline">Select All</button>
-              <span class="text-slate-600">|</span>
-              <button onclick="toggleAllCompareItems(false)" class="text-slate-400 hover:underline">Clear</button>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-display text-xs font-semibold uppercase tracking-wider text-white">Campañas / Sencillos Activos:</span>
+            <div class="flex gap-3 text-[11px] font-display uppercase tracking-wider">
+              <button onclick="toggleAllCompareItems(true)" class="text-white hover:underline">Seleccionar todo</button>
+              <span class="text-white/20">|</span>
+              <button onclick="toggleAllCompareItems(false)" class="text-[#9FA1A5] hover:text-white">Limpiar</button>
             </div>
           </div>
           <div id="compare-items-container" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <div class="glass-card p-5 rounded-xl">
-        <div class="mb-4">
-          <h3 id="compare-chart-title" class="text-sm font-bold text-white">Campaign Comparison Trajectory</h3>
-          <p id="compare-chart-subtitle" class="text-xs text-slate-400">Multi-day progression starting from Day 1 of each campaign</p>
+      <!-- GRÁFICA 10: Trayectoria Comparativa (CON TOGGLE INDIVIDUAL) -->
+      <div class="tauro-card p-6 rounded-xl">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h3 id="compare-chart-title" class="font-display text-sm font-bold text-white">Trayectoria Comparativa</h3>
+            <p id="compare-chart-subtitle" class="text-xs text-[#9FA1A5]">Evolución multi-día a partir del Día 1 de cada campaña</p>
+          </div>
+          <div class="segmented-shell" data-card-toggle="compare-main">
+            <button type="button" onclick="toggleSingleCard('compare-main', 'charts')" class="segmented-item active">Gráfica</button>
+            <button type="button" onclick="toggleSingleCard('compare-main', 'tables')" class="segmented-item">Tabla</button>
+          </div>
         </div>
-        <div class="h-80">
+
+        <div id="compare-main-charts" class="h-80">
           <canvas id="chart-comparison-main"></canvas>
+        </div>
+
+        <div id="compare-main-tables" class="hidden overflow-x-auto rounded-lg border border-white/10 max-h-80">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="table-compare-days-head" class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider sticky top-0 border-b border-white/10"></thead>
+            <tbody id="table-compare-days-body" class="divide-y divide-white/5"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="glass-card rounded-xl overflow-hidden">
-        <div class="p-4 border-b border-slate-800">
-          <h3 id="compare-table-title" class="text-sm font-bold text-white">Multi-Day Window Summary</h3>
+      <div class="tauro-card rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-white/10 bg-[#191B1F]">
+          <h3 id="compare-table-title" class="font-display text-sm font-bold text-white">Resumen de Ventana Multi-Día</h3>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-900/90 text-slate-400">
+            <thead class="bg-[#131416] text-[#9FA1A5] font-display uppercase text-[10px] tracking-wider border-b border-white/10">
               <tr>
-                <th class="p-3">Artist &amp; Campaign</th>
-                <th class="p-3">Day 1 Date</th>
-                <th class="p-3 text-right">Day 1 Value</th>
-                <th class="p-3 text-right">End of Window</th>
-                <th class="p-3 text-right">Window Growth</th>
-                <th class="p-3 text-right">Peak in Window</th>
+                <th class="py-3 px-4">Artista &amp; Campaña</th>
+                <th class="py-3 px-4">Fecha Día 1</th>
+                <th class="py-3 px-4 text-right">Valor Día 1</th>
+                <th class="py-3 px-4 text-right">Cierre Ventana</th>
+                <th class="py-3 px-4 text-right">Crecimiento</th>
+                <th class="py-3 px-4 text-right">Pico en Ventana</th>
               </tr>
             </thead>
-            <tbody id="compare-table-body" class="divide-y divide-slate-800/60"></tbody>
+            <tbody id="compare-table-body" class="divide-y divide-white/5"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: CAMPAIGN INSIGHTS (MANUAL + ON-DEMAND GEMINI AI) -->
+    <!-- ================================================================== -->
+    <!-- TAB 4: CAMPAIGN INSIGHTS (MANUAL + ON-DEMAND GEMINI AI)            -->
+    <!-- ================================================================== -->
     <section id="tab-insights" class="hidden space-y-6">
-      <div class="glass-card p-5 rounded-xl flex flex-wrap items-center justify-between gap-4">
+      <div class="tauro-navy-block p-6 rounded-xl flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 class="text-sm font-bold text-white mb-1">Executive Campaign Insights</h3>
-          <p class="text-xs text-slate-400">
-            Generate instant AI takeaways from your active artist/campaign metrics and platform URLs using Gemini.
+          <span class="font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75">SÍNTESIS ESTRATÉGICA TAURO</span>
+          <h3 class="font-display text-base font-bold text-white mt-0.5">Conclusiones Ejecutivas &amp; Diagnóstico AI</h3>
+          <p class="text-xs text-white/75 mt-1">
+            Genera recomendaciones accionables a partir de las métricas activas de RRSS, Spotify y testigos URL mediante Gemini.
           </p>
         </div>
 
@@ -474,23 +1079,15 @@ body {
           type="button"
           id="btn-generate-gemini"
           onclick="triggerGeminiInsights()"
-          class="gemini-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-white flex items-center gap-2.5 transition disabled:opacity-60 disabled:cursor-not-allowed"
+          class="tauro-btn-primary px-4 py-2.5 rounded-lg text-xs uppercase flex items-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <!-- Gemini 4-Point Sparkle SVG Icon -->
-          <svg id="gemini-btn-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="geminiSparkleGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#BAE6FD"/>
-                <stop offset="50%" stop-color="#FFFFFF"/>
-                <stop offset="100%" stop-color="#FBCFE8"/>
-              </linearGradient>
-            </defs>
+          <svg id="gemini-btn-icon" class="w-4 h-4 shrink-0 text-[#1B263B]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M12 2C12.35 7.45 16.55 11.65 22 12C16.55 12.35 12.35 16.55 12 22C11.65 16.55 7.45 12.35 2 12C7.45 11.65 11.65 7.45 12 2Z"
-              fill="url(#geminiSparkleGrad)"
+              fill="currentColor"
             />
           </svg>
-          <span id="gemini-btn-label">Generate Insights with Gemini</span>
+          <span id="gemini-btn-label">Generar Insights con Gemini</span>
         </button>
       </div>
 
@@ -498,14 +1095,41 @@ body {
 
       <div id="insights-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
+
   </main>
+
+  <!-- Botón Flotante Discreto para Subir al Encabezado -->
+  <button
+    type="button"
+    id="floating-top-btn"
+    onclick="scrollToTop()"
+    aria-label="Subir al inicio"
+    class="hidden fixed bottom-6 right-6 z-40 px-3.5 py-2.5 rounded-full bg-[#26487D] hover:bg-white hover:text-[#161719] text-white border border-white/20 shadow-xl font-display text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition"
+  >
+    <span>↑</span>
+    <span>Arriba</span>
+  </button>
+
+  <!-- PIE DE REPORTE TAURO -->
+  <footer class="border-t border-white/10 bg-[#131416] px-6 py-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E7177]">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold tracking-[0.16em] uppercase text-white">TAURO</span>
+        <span>·</span>
+        <span>Campaign Pulse - Resultados · Music Label Intelligence</span>
+      </div>
+      <span class="font-mono-num uppercase tracking-wider">CONFIDENCIAL · USO EJECUTIVO</span>
+    </div>
+  </footer>
 </div>
 
 <script>
-const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbykiJTySS8kkDgOkA2PfCvD687-HnfPs1RDrr3kimpVU_OS_olR4Onc4A4017Wq72Lf/exec';
+const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxH-iLWpUBY8DHjYm4bQOIGYWJsGREVz7vV9TSZQL1rMjsXD_CUJnuADXIYF99itOCB/exec';
 let APP_DATA = null;
 let CUMULATIVE_POSTS = [];
+let LAST_ACTIVE_DEDUP_POSTS = [];
 let AUTH_SESSION = { email: '', password: '', isDemo: false };
+let ACTIVE_TAB = 'rrss';
 
 let chartPlatform = null;
 let chartTimeline = null;
@@ -521,20 +1145,105 @@ let chartComparison = null;
 let COMPARE_COHORTS = [];
 let SELECTED_COHORT_KEYS = new Set();
 
-const PALETTE = ['#38BDF8', '#F472B6', '#A855F7', '#34D399', '#FBBF24', '#FB7185', '#60A5FA', '#2DD4BF', '#C084FC', '#F97316'];
+const ALL_CARD_KEYS = [
+  'views-share',
+  'views-total',
+  'views-plat-evo',
+  'inter-share',
+  'inter-total',
+  'inter-plat-evo',
+  'er-plat',
+  'eng-breakdown',
+  'spotify-main',
+  'compare-main'
+];
+
+// ============================================================================
+// PALETA MONOCROMÁTICA TAURO
+// ============================================================================
+const TAURO_HI = '#FFFFFF';
+const TAURO_LO = '#9FA1A5';
+const TAURO_SERIES_PALETTE = [
+  '#FFFFFF',
+  '#9FA1A5',
+  '#6E7177',
+  '#D1D3D6',
+  '#4B5563',
+  '#E5E7EB',
+  '#82868E',
+  '#525660'
+];
+
 const PLATFORM_COLOR_MAP = {
-  tiktok: '#38BDF8',
-  instagram: '#F472B6',
-  youtube: '#A855F7',
-  facebook: '#60A5FA',
-  x: '#94A3B8',
-  spotify: '#34D399'
+  tiktok: '#FFFFFF',
+  instagram: '#9FA1A5',
+  youtube: '#6E7177',
+  facebook: '#D1D3D6',
+  x: '#525660',
+  spotify: '#22C55E'
 };
+
+Chart.defaults.font.family = "'DM Mono', 'DM Sans', monospace";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#9FA1A5';
+
+window.addEventListener('scroll', () => {
+  const floatBtn = document.getElementById('floating-top-btn');
+  const stickyDock = document.getElementById('sticky-dock');
+
+  if (stickyDock) {
+    if (window.scrollY > 180) {
+      stickyDock.classList.add('is-scrolled');
+    } else {
+      stickyDock.classList.remove('is-scrolled');
+    }
+  }
+
+  if (floatBtn) {
+    if (window.scrollY > 360) {
+      floatBtn.classList.remove('hidden');
+    } else {
+      floatBtn.classList.add('hidden');
+    }
+  }
+});
+
+// ============================================================================
+// TOGGLE INDIVIDUAL Y GLOBAL ENTRE GRÁFICA Y TABLA
+// ============================================================================
+function toggleSingleCard(cardKey, mode) {
+  const chartBox = document.getElementById(`${cardKey}-charts`);
+  const tableBox = document.getElementById(`${cardKey}-tables`);
+  const toggleGroup = document.querySelector(`[data-card-toggle="${cardKey}"]`);
+
+  if (chartBox) chartBox.classList.toggle('hidden', mode !== 'charts');
+  if (tableBox) tableBox.classList.toggle('hidden', mode !== 'tables');
+
+  if (toggleGroup) {
+    const buttons = toggleGroup.querySelectorAll('.segmented-item');
+    buttons.forEach((btn, idx) => {
+      const isChartBtn = idx === 0;
+      btn.classList.toggle('active', (mode === 'charts' && isChartBtn) || (mode === 'tables' && !isChartBtn));
+    });
+  }
+}
+
+function setAllChartsMode(mode) {
+  const btnCharts = document.getElementById('btn-view-charts');
+  const btnTables = document.getElementById('btn-view-tables');
+
+  if (btnCharts && btnTables) {
+    btnCharts.classList.toggle('active', mode === 'charts');
+    btnTables.classList.toggle('active', mode === 'tables');
+  }
+
+  ALL_CARD_KEYS.forEach(key => toggleSingleCard(key, mode));
+}
 
 function getPlatformColor(plat, fallbackIdx) {
   const key = String(plat || '').trim().toLowerCase();
   if (PLATFORM_COLOR_MAP[key]) return PLATFORM_COLOR_MAP[key];
-  return PALETTE[fallbackIdx % PALETTE.length];
+  return TAURO_SERIES_PALETTE[fallbackIdx % TAURO_SERIES_PALETTE.length];
 }
 
 function fillDemoAccount() {
@@ -557,6 +1266,22 @@ function togglePasswordVisibility() {
 
 function formatNum(num) {
   return Number(num || 0).toLocaleString('en-US');
+}
+
+function formatCompactNum(num) {
+  const n = Number(num || 0);
+  if (n >= 1000000) return (n / 1000000).toFixed(2).replace(/\.00$/, '') + 'M';
+  if (n >= 10000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return formatNum(n);
+}
+
+function formatSpanishDate(isoDate) {
+  if (!isoDate || isoDate === 'LATEST') return 'Último corte';
+  const parts = String(isoDate).slice(0, 10).split('-');
+  if (parts.length !== 3) return isoDate;
+  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const mIdx = parseInt(parts[1], 10) - 1;
+  return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
 }
 
 function escapeHtml(str) {
@@ -585,6 +1310,106 @@ function getRowInteractions(r) {
   return Math.max(Number(r.interactions) || 0, sumParts);
 }
 
+function scrollToWitnesses() {
+  if (ACTIVE_TAB !== 'rrss') {
+    switchTab('rrss');
+  }
+  const el = document.getElementById('witnesses-section');
+  const dock = document.getElementById('sticky-dock');
+  if (el) {
+    const dockHeight = dock ? dock.offsetHeight + 16 : 190;
+    const targetY = el.getBoundingClientRect().top + window.scrollY - dockHeight;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+  }
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetAllFilters() {
+  const artistSel = document.getElementById('filter-artist');
+  if (artistSel) artistSel.value = 'ALL';
+  document.getElementById('post-search').value = '';
+  setAllChartsMode('charts');
+  onArtistChange();
+}
+
+// ============================================================================
+// EXPORTAR DATOS A CSV
+// ============================================================================
+function exportCurrentDataToCSV() {
+  const artist = document.getElementById('filter-artist').value;
+  const campaign = document.getElementById('filter-campaign').value;
+  const rows = CUMULATIVE_POSTS.length ? CUMULATIVE_POSTS : LAST_ACTIVE_DEDUP_POSTS;
+
+  if (!rows.length) {
+    alert('No hay registros disponibles para exportar con los filtros actuales.');
+    return;
+  }
+
+  const headers = [
+    'Artista',
+    'Campana',
+    'Plataforma',
+    'URL_Testigo',
+    'Views_Acumuladas',
+    'Likes_Acumulados',
+    'Comentarios',
+    'Shares',
+    'Guardados',
+    'Interacciones_Totales',
+    'Engagement_Rate_Pct'
+  ];
+
+  const escapeCsvCell = (val) => {
+    const str = String(val ?? '');
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const csvLines = [headers.join(',')];
+  rows.forEach(r => {
+    const views = Number(r.views) || 0;
+    const inter = getRowInteractions(r);
+    const er = views > 0 ? ((inter / views) * 100).toFixed(2) : '0.00';
+    const guardados = (Number(r.bookmarks) || 0) + (Number(r.favorites) || 0);
+
+    csvLines.push([
+      escapeCsvCell(r.artist),
+      escapeCsvCell(r.campaign),
+      escapeCsvCell(r.platformRaw || r.platform),
+      escapeCsvCell(r.url),
+      views,
+      Number(r.likes) || 0,
+      Number(r.comments) || 0,
+      Number(r.shares) || 0,
+      guardados,
+      inter,
+      er
+    ].join(','));
+  });
+
+  const csvContent = '\uFEFF' + csvLines.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const safeSlug = `${artist === 'ALL' ? 'TAURO' : artist}_${campaign === 'ALL' ? 'CampaignPulse_Resultados' : campaign}`
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .replace(/_+/g, '_');
+  const dateTag = new Date().toISOString().slice(0, 10);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `${safeSlug}_${dateTag}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 // ============================================================================
 // DUMMY PAYLOAD FOR test@tauromkt.com DEMO ACCOUNT
 // ============================================================================
@@ -593,11 +1418,10 @@ function getDummyDemoPayload() {
     authorized: true,
     user: {
       email: 'test@tauromkt.com',
-      companies: ['Tauro MKT (Demo Mode)'],
+      companies: ['TAURO MKT (DEMO)'],
       allowedArtists: ['Nora Vela', 'Kairo & The Echoes', 'Mateo Solís']
     },
     rrss: [
-      // --- Nora Vela: Fuego Lento ---
       { artist: 'Nora Vela', campaign: 'Fuego Lento', platform: 'TikTok', platformRaw: 'TikTok', created_at: '2026-10-01', url: 'https://www.tiktok.com/@noravela/video/7401001', views: 145000, likes: 18200, comments: 640, shares: 2150, bookmarks: 1420, favorites: 0, repost: 310, reply: 0, all_reactions: 0, interactions: 22720 },
       { artist: 'Nora Vela', campaign: 'Fuego Lento', platform: 'Instagram', platformRaw: 'Instagram Reels', created_at: '2026-10-01', url: 'https://www.instagram.com/reel/NV_FL_01/', views: 88000, likes: 11400, comments: 410, shares: 980, bookmarks: 760, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 13550 },
       { artist: 'Nora Vela', campaign: 'Fuego Lento', platform: 'YouTube', platformRaw: 'YouTube Shorts', created_at: '2026-10-01', url: 'https://youtube.com/shorts/nv_fl_01', views: 52000, likes: 4300, comments: 190, shares: 310, bookmarks: 0, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 4800 },
@@ -614,7 +1438,6 @@ function getDummyDemoPayload() {
       { artist: 'Nora Vela', campaign: 'Fuego Lento', platform: 'Instagram', platformRaw: 'Instagram Reels', created_at: '2026-10-14', url: 'https://www.instagram.com/reel/NV_FL_01/', views: 540000, likes: 61500, comments: 2140, shares: 6180, bookmarks: 4890, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 74710 },
       { artist: 'Nora Vela', campaign: 'Fuego Lento', platform: 'YouTube', platformRaw: 'YouTube Shorts', created_at: '2026-10-14', url: 'https://youtube.com/shorts/nv_fl_01', views: 365000, likes: 25400, comments: 1120, shares: 2190, bookmarks: 0, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 28710 },
 
-      // --- Kairo & The Echoes: Midnight Neon ---
       { artist: 'Kairo & The Echoes', campaign: 'Midnight Neon', platform: 'TikTok', platformRaw: 'TikTok', created_at: '2026-10-10', url: 'https://www.tiktok.com/@kairoechoes/video/8802001', views: 190000, likes: 21400, comments: 810, shares: 3100, bookmarks: 1950, favorites: 0, repost: 420, reply: 0, all_reactions: 0, interactions: 27680 },
       { artist: 'Kairo & The Echoes', campaign: 'Midnight Neon', platform: 'Instagram', platformRaw: 'Instagram Reels', created_at: '2026-10-10', url: 'https://www.instagram.com/reel/KE_MN_01/', views: 112000, likes: 13900, comments: 530, shares: 1420, bookmarks: 1110, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 16960 },
       { artist: 'Kairo & The Echoes', campaign: 'Midnight Neon', platform: 'YouTube', platformRaw: 'YouTube Video', created_at: '2026-10-10', url: 'https://youtube.com/watch?v=ke_mn_01', views: 95000, likes: 8900, comments: 620, shares: 910, bookmarks: 0, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 10430 },
@@ -631,7 +1454,6 @@ function getDummyDemoPayload() {
       { artist: 'Kairo & The Echoes', campaign: 'Midnight Neon', platform: 'Instagram', platformRaw: 'Instagram Reels', created_at: '2026-10-23', url: 'https://www.instagram.com/reel/KE_MN_01/', views: 740000, likes: 82100, comments: 2890, shares: 8640, bookmarks: 6710, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 100340 },
       { artist: 'Kairo & The Echoes', campaign: 'Midnight Neon', platform: 'YouTube', platformRaw: 'YouTube Video', created_at: '2026-10-23', url: 'https://youtube.com/watch?v=ke_mn_01', views: 625000, likes: 51200, comments: 3410, shares: 5890, bookmarks: 0, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 60500 },
 
-      // --- Mateo Solís: Distancia Cero ---
       { artist: 'Mateo Solís', campaign: 'Distancia Cero', platform: 'TikTok', platformRaw: 'TikTok', created_at: '2026-10-15', url: 'https://www.tiktok.com/@mateosolis/video/9903001', views: 96000, likes: 12800, comments: 490, shares: 1620, bookmarks: 1120, favorites: 0, repost: 240, reply: 0, all_reactions: 0, interactions: 16270 },
       { artist: 'Mateo Solís', campaign: 'Distancia Cero', platform: 'Instagram', platformRaw: 'Instagram Reels', created_at: '2026-10-15', url: 'https://www.instagram.com/reel/MS_DC_01/', views: 64000, likes: 8900, comments: 340, shares: 810, bookmarks: 640, favorites: 0, repost: 0, reply: 0, all_reactions: 0, interactions: 10690 },
 
@@ -665,7 +1487,7 @@ function getDummyDemoPayload() {
         artist: 'Nora Vela',
         campaign: 'Fuego Lento',
         created_at: '2026-10-14',
-        insight: '• **TikTok Acoustic Hook:** Chorus snippet drove a 15.1% engagement rate, outperforming official visualizer clips by 2.3x.\n• **Save Intent:** High bookmark-to-like ratio (8.9%) indicates strong user-generated transition potential.\n• **Spotify Lift:** Daily streams accelerated +38% following the Day-8 creator seeding wave.'
+        insight: '• **Hook Acústico en TikTok:** El fragmento del coro registró un Engagement Rate de 15.1%, superando 2.3x el rendimiento de los visualizers oficiales.\n• **Intención de Guardado:** El ratio de guardados sobre likes (8.9%) confirma alta tracción para creación de UGC.\n• **Impacto en Spotify:** Los streams diarios aceleraron +38% tras la ola de creadores en el corte del Día 8.'
       }
     ]
   };
@@ -680,19 +1502,19 @@ async function handleLogin(e) {
   errBox.classList.add('hidden');
 
   if (!password) {
-    errBox.textContent = 'Please enter your password.';
+    errBox.textContent = 'Ingresa tu contraseña.';
     errBox.classList.remove('hidden');
     return;
   }
 
   btn.disabled = true;
-  btn.innerHTML = '<span>Verifying Governance Access...</span>';
+  btn.innerHTML = '<span>Verificando credenciales...</span>';
 
   if (email === 'test@tauromkt.com') {
     setTimeout(() => {
       AUTH_SESSION = { email, password, isDemo: true };
       processAuthResponse(getDummyDemoPayload(), btn, errBox);
-    }, 250);
+    }, 220);
     return;
   }
 
@@ -710,16 +1532,16 @@ async function handleLogin(e) {
     const data = await response.json();
     processAuthResponse(data, btn, errBox);
   } catch (err) {
-    showAuthError('Unable to reach API Gateway. Verify your APPS_SCRIPT_API_URL deployment.', btn, errBox);
+    showAuthError('No fue posible conectar con el API Gateway. Verifica el despliegue APPS_SCRIPT_API_URL.', btn, errBox);
   }
 }
 
 function processAuthResponse(res, btn, errBox) {
   btn.disabled = false;
-  btn.innerHTML = '<span>Access Dashboard</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+  btn.innerHTML = '<span>Ingresar al Reporte</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
   lucide.createIcons();
   if (!res || !res.authorized) {
-    errBox.textContent = (res && res.message) ? res.message : 'Invalid email or password.';
+    errBox.textContent = (res && res.message) ? res.message : 'Correo o contraseña inválidos.';
     errBox.classList.remove('hidden');
     return;
   }
@@ -728,7 +1550,7 @@ function processAuthResponse(res, btn, errBox) {
 
 function showAuthError(msg, btn, errBox) {
   btn.disabled = false;
-  btn.innerHTML = '<span>Access Dashboard</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+  btn.innerHTML = '<span>Ingresar al Reporte</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
   lucide.createIcons();
   errBox.textContent = msg;
   errBox.classList.remove('hidden');
@@ -741,10 +1563,10 @@ function initDashboard(data) {
 
   document.getElementById('user-badge-email').textContent = data.user.email;
   document.getElementById('user-badge-company').textContent =
-    data.user.companies.length ? data.user.companies.join(' / ') : 'All Access';
+    data.user.companies.length ? data.user.companies.join(' / ') : 'ACCESO TOTAL';
 
   const artistSelect = document.getElementById('filter-artist');
-  artistSelect.innerHTML = '<option value="ALL">All Authorized Artists (' + data.user.allowedArtists.length + ')</option>';
+  artistSelect.innerHTML = '<option value="ALL">Todos los Artistas (' + data.user.allowedArtists.length + ')</option>';
   data.user.allowedArtists.forEach(art => {
     const opt = document.createElement('option');
     opt.value = art;
@@ -772,19 +1594,19 @@ async function triggerGeminiInsights() {
   banner.classList.add('hidden');
   btn.disabled = true;
   icon.classList.add('gemini-spin');
-  label.textContent = 'Analyzing with Gemini...';
+  label.textContent = 'Analizando con Gemini...';
 
   const resetBtn = () => {
     btn.disabled = false;
     icon.classList.remove('gemini-spin');
-    label.textContent = 'Generate Insights with Gemini';
+    label.textContent = 'Generar Insights con Gemini';
   };
 
   const showBanner = (msg, isError) => {
     banner.textContent = msg;
     banner.className = isError
-      ? 'text-xs p-3.5 rounded-xl border text-rose-300 bg-rose-500/10 border-rose-500/30'
-      : 'text-xs p-3.5 rounded-xl border text-emerald-300 bg-emerald-500/10 border-emerald-500/30';
+      ? 'text-xs p-3.5 rounded-xl border text-white bg-red-950/60 border-red-500/40'
+      : 'text-xs p-3.5 rounded-xl border text-white bg-[#1B263B] border-white/20';
     banner.classList.remove('hidden');
   };
 
@@ -802,18 +1624,18 @@ async function triggerGeminiInsights() {
         created_at: today,
         isAiGenerated: true,
         insight:
-          `• **Insights:** By analyzing the RRSS and streams performance alongside prior campaign learnings, TikTok leads with 54% of total views (14.6% ER) and drives a +125% Week-2 Spotify stream lift—outperforming previous acoustic-only rollouts in save-to-view efficiency.\n` +
-          `• **Recommended Post Types & Creative Angles:** Prioritize 12–18s raw studio/behind-the-scenes chorus hooks and split-screen POV transitions on TikTok/Reels, paired with YouTube Shorts lyric breakdowns for high-intent discovery.\n` +
-          `• **Future Campaign Strategy & Rollout:** Run a 3-wave funnel: Day 1–5 micro-creator sound seeding, Day 6–10 duet/stitch amplification on the top-saving hook URL, and Day 11+ paid Spark Ads driving directly to Spotify.\n` +
-          `• **Audience Segmentation & Targeting:** Split targeting into (1) Warm Engagers (users who saved/shared IG/TikTok clips) for Spotify Canvas retargeting, and (2) Cold Lookalikes built from latin-alt/indie-pop playlist listeners aged 18–29.\n` +
-          `• **Additional Strategic Levers (KPIs & Testing):** A/B test two 3-second opening visual hooks during the first 48 hours and benchmark future releases against a >1.8% save/share-to-view threshold before scaling paid spend.`
+          `• **Hallazgos Clave:** TikTok concentra el 54% del volumen total de views (14.6% ER) e impulsa una aceleración de +125% en streams de Spotify durante la segunda semana de lanzamiento.\n` +
+          `• **Formatos & Ángulos Creativos:** Priorizar piezas de 12–18s con hooks de estudio/coro directo en TikTok e Instagram Reels, acompañadas de cortes líricos en YouTube Shorts para captura de búsqueda.\n` +
+          `• **Despliegue Táctico:** Ejecutar un embudo en 3 fases: Días 1–5 seeding con micro-creadores, Días 6–10 amplificación de dúos sobre el testigo de mayor tasa de guardado, y Día 11+ pauta directa hacia Spotify.\n` +
+          `• **Segmentación de Audiencia:** Dividir inversión entre (1) Retargeting tibio de usuarios que guardaron o compartieron clips, y (2) Audiencias similares de oyentes de playlists editoriales afines (18–29 años).\n` +
+          `• **KPIs de Control:** Evaluar variantes visuales de los primeros 3 segundos durante las primeras 48h y escalar presupuesto únicamente en piezas con >1.8% de ratio guardado/view.`
       };
 
       APP_DATA.insights.unshift(demoAiInsight);
       applyFilters();
       resetBtn();
-      showBanner(`Gemini generated fresh insights for ${targetArtist} — ${targetCamp} (Demo Mode).`, false);
-    }, 850);
+      showBanner(`Diagnóstico generado para ${targetArtist} — ${targetCamp} (Modo Demo).`, false);
+    }, 750);
     return;
   }
 
@@ -821,7 +1643,7 @@ async function triggerGeminiInsights() {
     const handleAiResponse = (res) => {
       resetBtn();
       if (!res || !res.authorized || !res.success) {
-        showBanner((res && res.message) ? res.message : 'Unable to generate Gemini insights.', true);
+        showBanner((res && res.message) ? res.message : 'No se pudieron generar insights con Gemini.', true);
         return;
       }
       const items = (res.generatedInsights || []).map(item => ({
@@ -830,7 +1652,7 @@ async function triggerGeminiInsights() {
       }));
       APP_DATA.insights = [...items, ...APP_DATA.insights];
       applyFilters();
-      showBanner(`Generated ${items.length} campaign insight(s) with Gemini.`, false);
+      showBanner(`Se generaron ${items.length} diagnóstico(s) ejecutivo(s) con Gemini.`, false);
     };
 
     if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -838,7 +1660,7 @@ async function triggerGeminiInsights() {
         .withSuccessHandler(handleAiResponse)
         .withFailureHandler(err => {
           resetBtn();
-          showBanner('Gemini error: ' + err.message, true);
+          showBanner('Error Gemini: ' + err.message, true);
         })
         .generateGeminiInsightsForUser(AUTH_SESSION.email, AUTH_SESSION.password, artist, campaign, false);
       return;
@@ -857,7 +1679,7 @@ async function triggerGeminiInsights() {
     handleAiResponse(data);
   } catch (err) {
     resetBtn();
-    showBanner('Request failed: ' + err.message, true);
+    showBanner('Fallo en la solicitud: ' + err.message, true);
   }
 }
 
@@ -871,7 +1693,7 @@ function onArtistChange() {
   streams.forEach(s => { if (s.song) campaigns.add(s.song); });
 
   const campSelect = document.getElementById('filter-campaign');
-  campSelect.innerHTML = '<option value="ALL">All Campaigns & Songs</option>';
+  campSelect.innerHTML = '<option value="ALL">Todas las Campañas</option>';
   Array.from(campaigns).sort().forEach(c => {
     const opt = document.createElement('option');
     opt.value = c;
@@ -881,7 +1703,7 @@ function onArtistChange() {
 
   const platforms = new Set(rrss.map(r => r.platform));
   const platSelect = document.getElementById('filter-platform');
-  platSelect.innerHTML = '<option value="ALL">All Platforms</option>';
+  platSelect.innerHTML = '<option value="ALL">Todas las Plataformas</option>';
   Array.from(platforms).sort().forEach(p => {
     const opt = document.createElement('option');
     opt.value = p;
@@ -891,11 +1713,11 @@ function onArtistChange() {
 
   const dates = new Set(rrss.map(r => r.created_at));
   const dateSelect = document.getElementById('filter-date');
-  dateSelect.innerHTML = '<option value="LATEST">Latest Snapshot (Deduplicated)</option>';
+  dateSelect.innerHTML = '<option value="LATEST">Último corte (Deduplicado)</option>';
   Array.from(dates).sort().reverse().forEach(d => {
     const opt = document.createElement('option');
     opt.value = d;
-    opt.textContent = 'Snapshot: ' + d;
+    opt.textContent = 'Corte: ' + d;
     dateSelect.appendChild(opt);
   });
 
@@ -923,6 +1745,7 @@ function applyFilters() {
     }
   });
   const activeDedupPosts = Array.from(snapshotMap.values());
+  LAST_ACTIVE_DEDUP_POSTS = activeDedupPosts;
 
   const cumulativeMap = new Map();
   rrssAllDates.forEach(r => {
@@ -956,6 +1779,25 @@ function applyFilters() {
   });
   CUMULATIVE_POSTS = Array.from(cumulativeMap.values()).sort((a, b) => b.views - a.views);
 
+  // Actualizar Eyebrow & Subtítulo manteniendo fijo el título "Campaign Pulse - Resultados"
+  const allDatesSorted = Array.from(new Set(rrssAllDates.map(r => r.created_at))).sort();
+  const latestDateStr = dateMode !== 'LATEST'
+    ? dateMode
+    : (allDatesSorted.length ? allDatesSorted[allDatesSorted.length - 1] : '');
+
+  document.getElementById('hero-eyebrow-artist').textContent =
+    artist === 'ALL' ? 'TODOS LOS ARTISTAS' : artist.toUpperCase();
+
+  const platLabel = platform === 'ALL' ? 'multi-plataforma' : `en ${platform}`;
+  const artistSubtitle = artist === 'ALL' ? 'Todos los artistas' : artist;
+  const campSubtitle = campaign === 'ALL' ? 'todas las campañas' : `campaña "${campaign}"`;
+  document.getElementById('hero-subtitle').textContent =
+    `${artistSubtitle} · ${campSubtitle} · monitoreo ${platLabel}`;
+
+  document.getElementById('hero-meta-date').textContent = latestDateStr ? formatSpanishDate(latestDateStr) : '--';
+  document.getElementById('hero-meta-posts').textContent = formatNum(activeDedupPosts.length);
+  document.getElementById('hero-meta-witnesses').textContent = `${formatNum(CUMULATIVE_POSTS.length)} ligas`;
+
   updateRRSSView(activeDedupPosts, rrssAllDates);
 
   const streamsFiltered = APP_DATA.streams.filter(s =>
@@ -971,21 +1813,72 @@ function applyFilters() {
   updateInsightsView(insightsFiltered);
 }
 
+const TAURO_TOOLTIP_CONFIG = {
+  backgroundColor: '#131416',
+  titleColor: '#FFFFFF',
+  bodyColor: '#D1D3D6',
+  borderColor: 'rgba(255,255,255,0.18)',
+  borderWidth: 1,
+  padding: 10,
+  cornerRadius: 6
+};
+
+const TAURO_GRID_COLOR = 'rgba(255, 255, 255, 0.06)';
+
+function renderMatrixTable(headId, bodyId, dates, platforms, valueFn) {
+  const headEl = document.getElementById(headId);
+  const bodyEl = document.getElementById(bodyId);
+  if (!headEl || !bodyEl) return;
+
+  headEl.innerHTML = `
+    <tr>
+      <th class="py-2 px-3">Fecha Corte</th>
+      ${platforms.map(p => `<th class="py-2 px-3 text-right">${escapeHtml(p)}</th>`).join('')}
+    </tr>
+  `;
+
+  bodyEl.innerHTML = dates.map(d => `
+    <tr class="hover:bg-white/[0.03]">
+      <td class="py-2 px-3 font-mono-num text-[#D1D3D6]">${escapeHtml(d)}</td>
+      ${platforms.map(p => `<td class="py-2 px-3 text-right font-mono-num text-white">${valueFn(p, d)}</td>`).join('')}
+    </tr>
+  `).join('');
+}
+
 function updateRRSSView(dedupPosts, allDateRows) {
   const totalViews = dedupPosts.reduce((s, r) => s + (Number(r.views) || 0), 0);
   const totalLikes = dedupPosts.reduce((s, r) => s + (Number(r.likes) || 0), 0);
   const totalComments = dedupPosts.reduce((s, r) => s + (Number(r.comments) || 0), 0);
   const totalSharesSaves = dedupPosts.reduce((s, r) => s + (Number(r.shares) || 0) + (Number(r.bookmarks) || 0) + (Number(r.favorites) || 0), 0);
   const totalInteractions = dedupPosts.reduce((s, r) => s + getRowInteractions(r), 0);
-  const er = totalViews > 0 ? ((totalInteractions / totalViews) * 100).toFixed(2) : '0.00';
+
+  const erPct = totalViews > 0 ? (totalInteractions / totalViews) * 100 : 0;
+  const likesPct = totalViews > 0 ? (totalLikes / totalViews) * 100 : 0;
+  const sharesPct = totalViews > 0 ? (totalSharesSaves / totalViews) * 100 : 0;
+  const commentsPct = totalViews > 0 ? (totalComments / totalViews) * 100 : 0;
+  const avgViewsPerPost = dedupPosts.length > 0 ? Math.round(totalViews / dedupPosts.length) : 0;
+
+  document.getElementById('kpi-views').textContent = formatCompactNum(totalViews);
+  document.getElementById('kpi-avg-views').textContent = `~${formatCompactNum(avgViewsPerPost)} por publicación`;
+
+  document.getElementById('kpi-interactions').textContent = formatCompactNum(totalInteractions);
+  document.getElementById('kpi-er').textContent = `${erPct.toFixed(1)}% de las vistas`;
+  document.getElementById('kpi-bar-er').style.width = `${Math.min(100, Math.max(6, erPct * 3))}%`;
+
+  document.getElementById('kpi-likes').textContent = formatCompactNum(totalLikes);
+  document.getElementById('kpi-likes-pct').textContent = `${likesPct.toFixed(1)}% de las vistas`;
+  document.getElementById('kpi-bar-likes').style.width = `${Math.min(100, Math.max(6, likesPct * 3))}%`;
+
+  document.getElementById('kpi-shares-saves').textContent = formatCompactNum(totalSharesSaves);
+  document.getElementById('kpi-shares-pct').textContent = `${sharesPct.toFixed(1)}% de las vistas`;
+  document.getElementById('kpi-bar-shares').style.width = `${Math.min(100, Math.max(5, sharesPct * 4))}%`;
+
+  document.getElementById('kpi-comments').textContent = formatCompactNum(totalComments);
+  document.getElementById('kpi-comments-pct').textContent = `${commentsPct.toFixed(2)}% de las vistas`;
+  document.getElementById('kpi-bar-comments').style.width = `${Math.min(100, Math.max(4, commentsPct * 12))}%`;
 
   document.getElementById('kpi-posts').textContent = formatNum(dedupPosts.length);
-  document.getElementById('kpi-snapshots-note').textContent = `${formatNum(allDateRows.length)} total logs`;
-  document.getElementById('kpi-views').textContent = formatNum(totalViews);
-  document.getElementById('kpi-likes').textContent = formatNum(totalLikes);
-  document.getElementById('kpi-comments').textContent = formatNum(totalComments);
-  document.getElementById('kpi-shares-saves').textContent = formatNum(totalSharesSaves);
-  document.getElementById('kpi-er').textContent = er + '%';
+  document.getElementById('kpi-snapshots-note').textContent = `${formatNum(allDateRows.length)} cortes totales`;
 
   const dateGroups = {};
   const platDateGroups = {};
@@ -1010,33 +1903,76 @@ function updateRRSSView(dedupPosts, allDateRows) {
   const sortedDates = Object.keys(dateGroups).sort();
   const sortedPlats = Array.from(allPlatformsSet).sort();
 
-  // 1A. VIEWS BY PLATFORM DONUT
-  const platViewTotals = {};
+  // 1A. VIEWS BY PLATFORM
+  const platStats = {};
   dedupPosts.forEach(r => {
-    platViewTotals[r.platform] = (platViewTotals[r.platform] || 0) + (Number(r.views) || 0);
+    const p = r.platform || 'Other';
+    if (!platStats[p]) platStats[p] = { count: 0, views: 0, interactions: 0 };
+    platStats[p].count += 1;
+    platStats[p].views += Number(r.views) || 0;
+    platStats[p].interactions += getRowInteractions(r);
   });
-  const viewDonutLabels = Object.keys(platViewTotals);
+  const sortedViewEntries = Object.entries(platStats).sort((a, b) => b[1].views - a[1].views);
+  const viewDonutLabels = sortedViewEntries.map(e => e[0]);
+  const viewDonutValues = sortedViewEntries.map(e => e[1].views);
+
+  document.getElementById('table-views-platform-body').innerHTML = sortedViewEntries.map(([plat, st], idx) => {
+    const share = totalViews > 0 ? ((st.views / totalViews) * 100).toFixed(1) + '%' : '0.0%';
+    return `
+      <tr class="hover:bg-white/[0.03]">
+        <td class="py-2.5 px-3 font-display font-semibold ${idx === 0 ? 'text-white' : 'text-[#D1D3D6]'}">${escapeHtml(plat)}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num text-[#9FA1A5]">${formatNum(st.count)}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num font-medium text-white">${formatNum(st.views)}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num text-[#D1D3D6]">${share}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('table-views-timeline-body').innerHTML = sortedDates.map((d, idx) => {
+    const curr = dateGroups[d].views;
+    const prev = idx > 0 ? dateGroups[sortedDates[idx - 1]].views : null;
+    const delta = prev !== null ? curr - prev : null;
+    const deltaStr = delta === null ? 'Base' : `${delta >= 0 ? '+' : ''}${formatNum(delta)}`;
+    return `
+      <tr class="hover:bg-white/[0.03]">
+        <td class="py-2 px-4 font-mono-num text-[#D1D3D6]">${escapeHtml(d)}</td>
+        <td class="py-2 px-4 text-right font-mono-num font-medium text-white">${formatNum(curr)}</td>
+        <td class="py-2 px-4 text-right font-mono-num text-[#9FA1A5]">${deltaStr}</td>
+      </tr>
+    `;
+  }).join('');
+
+  renderMatrixTable(
+    'table-views-plat-evo-head',
+    'table-views-plat-evo-body',
+    sortedDates,
+    sortedPlats,
+    (p, d) => (platDateGroups[p] && platDateGroups[p][d]) ? formatNum(platDateGroups[p][d].views) : '-'
+  );
+
   if (chartPlatform) chartPlatform.destroy();
   chartPlatform = new Chart(document.getElementById('chart-platform-share'), {
     type: 'doughnut',
     data: {
       labels: viewDonutLabels,
       datasets: [{
-        data: Object.values(platViewTotals),
-        backgroundColor: viewDonutLabels.map((p, idx) => getPlatformColor(p, idx)),
-        borderWidth: 0
+        data: viewDonutValues,
+        backgroundColor: viewDonutLabels.map((_, idx) => TAURO_SERIES_PALETTE[idx % TAURO_SERIES_PALETTE.length]),
+        borderColor: '#1E2024',
+        borderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      cutout: '66%',
       plugins: {
-        legend: { position: 'bottom', labels: { color: '#CBD5E1', font: { size: 11 } } }
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { position: 'bottom', labels: { color: '#D1D3D6', boxWidth: 10, padding: 14 } }
       }
     }
   });
 
-  // 1B. VIEWS SNAPSHOT EVOLUTION (TOTAL)
   if (chartTimeline) chartTimeline.destroy();
   chartTimeline = new Chart(document.getElementById('chart-rrss-timeline'), {
     type: 'line',
@@ -1044,14 +1980,16 @@ function updateRRSSView(dedupPosts, allDateRows) {
       labels: sortedDates,
       datasets: [
         {
-          label: 'Total Cumulative Views',
+          label: 'Views Acumuladas Totales',
           data: sortedDates.map(d => dateGroups[d].views),
-          borderColor: '#38BDF8',
-          backgroundColor: 'rgba(56, 189, 248, 0.15)',
-          pointBackgroundColor: '#38BDF8',
+          borderColor: TAURO_HI,
+          backgroundColor: 'rgba(255, 255, 255, 0.08)',
+          pointBackgroundColor: TAURO_HI,
+          pointBorderColor: '#161719',
           pointRadius: 4,
+          borderWidth: 2,
           fill: true,
-          tension: 0.35
+          tension: 0.25
         }
       ]
     },
@@ -1059,14 +1997,16 @@ function updateRRSSView(dedupPosts, allDateRows) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
-        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
+        y: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } }
       },
-      plugins: { legend: { labels: { color: '#CBD5E1' } } }
+      plugins: {
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { labels: { color: '#D1D3D6', boxWidth: 10 } }
+      }
     }
   });
 
-  // 1C. VIEWS SNAPSHOT EVOLUTION BY PLATFORM
   const viewsPlatformDatasets = sortedPlats.map((plat, idx) => {
     const color = getPlatformColor(plat, idx);
     return {
@@ -1077,8 +2017,10 @@ function updateRRSSView(dedupPosts, allDateRows) {
       }),
       borderColor: color,
       backgroundColor: color,
-      pointRadius: 4,
-      tension: 0.35,
+      borderWidth: idx === 0 ? 2.2 : 1.6,
+      borderDash: idx > 1 ? [4, 3] : [],
+      pointRadius: 3.5,
+      tension: 0.25,
       spanGaps: true
     };
   });
@@ -1094,40 +2036,79 @@ function updateRRSSView(dedupPosts, allDateRows) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
-        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
+        y: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } }
       },
-      plugins: { legend: { labels: { color: '#CBD5E1' } } }
+      plugins: {
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { labels: { color: '#D1D3D6', boxWidth: 10 } }
+      }
     }
   });
 
-  // 2A. INTERACTIONS BY PLATFORM DONUT
-  const platInteractionTotals = {};
-  dedupPosts.forEach(r => {
-    platInteractionTotals[r.platform] = (platInteractionTotals[r.platform] || 0) + getRowInteractions(r);
-  });
-  const interDonutLabels = Object.keys(platInteractionTotals);
+  // 2A. INTERACTIONS BY PLATFORM
+  const sortedInterEntries = Object.entries(platStats).sort((a, b) => b[1].interactions - a[1].interactions);
+  const interDonutLabels = sortedInterEntries.map(e => e[0]);
+  const interDonutValues = sortedInterEntries.map(e => e[1].interactions);
+
+  document.getElementById('table-interactions-platform-body').innerHTML = sortedInterEntries.map(([plat, st], idx) => {
+    const share = totalInteractions > 0 ? ((st.interactions / totalInteractions) * 100).toFixed(1) + '%' : '0.0%';
+    const platEr = st.views > 0 ? ((st.interactions / st.views) * 100).toFixed(2) + '%' : '0.00%';
+    return `
+      <tr class="hover:bg-white/[0.03]">
+        <td class="py-2.5 px-3 font-display font-semibold ${idx === 0 ? 'text-white' : 'text-[#D1D3D6]'}">${escapeHtml(plat)}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num font-medium text-white">${formatNum(st.interactions)}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num text-[#9FA1A5]">${share}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num text-white">${platEr}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('table-interactions-timeline-body').innerHTML = sortedDates.map((d, idx) => {
+    const curr = dateGroups[d].interactions;
+    const prev = idx > 0 ? dateGroups[sortedDates[idx - 1]].interactions : null;
+    const delta = prev !== null ? curr - prev : null;
+    const deltaStr = delta === null ? 'Base' : `${delta >= 0 ? '+' : ''}${formatNum(delta)}`;
+    return `
+      <tr class="hover:bg-white/[0.03]">
+        <td class="py-2 px-4 font-mono-num text-[#D1D3D6]">${escapeHtml(d)}</td>
+        <td class="py-2 px-4 text-right font-mono-num font-medium text-white">${formatNum(curr)}</td>
+        <td class="py-2 px-4 text-right font-mono-num text-[#9FA1A5]">${deltaStr}</td>
+      </tr>
+    `;
+  }).join('');
+
+  renderMatrixTable(
+    'table-inter-plat-evo-head',
+    'table-inter-plat-evo-body',
+    sortedDates,
+    sortedPlats,
+    (p, d) => (platDateGroups[p] && platDateGroups[p][d]) ? formatNum(platDateGroups[p][d].interactions) : '-'
+  );
+
   if (chartInteractionsPlatform) chartInteractionsPlatform.destroy();
   chartInteractionsPlatform = new Chart(document.getElementById('chart-platform-interactions'), {
     type: 'doughnut',
     data: {
       labels: interDonutLabels,
       datasets: [{
-        data: Object.values(platInteractionTotals),
-        backgroundColor: interDonutLabels.map((p, idx) => getPlatformColor(p, idx)),
-        borderWidth: 0
+        data: interDonutValues,
+        backgroundColor: interDonutLabels.map((_, idx) => TAURO_SERIES_PALETTE[idx % TAURO_SERIES_PALETTE.length]),
+        borderColor: '#1E2024',
+        borderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      cutout: '66%',
       plugins: {
-        legend: { position: 'bottom', labels: { color: '#CBD5E1', font: { size: 11 } } }
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { position: 'bottom', labels: { color: '#D1D3D6', boxWidth: 10, padding: 14 } }
       }
     }
   });
 
-  // 2B. INTERACTIONS SNAPSHOT EVOLUTION (TOTAL)
   if (chartInteractionsTimeline) chartInteractionsTimeline.destroy();
   chartInteractionsTimeline = new Chart(document.getElementById('chart-interactions-timeline'), {
     type: 'line',
@@ -1135,14 +2116,16 @@ function updateRRSSView(dedupPosts, allDateRows) {
       labels: sortedDates,
       datasets: [
         {
-          label: 'Total Cumulative Interactions',
+          label: 'Interacciones Acumuladas Totales',
           data: sortedDates.map(d => dateGroups[d].interactions),
-          borderColor: '#F472B6',
-          backgroundColor: 'rgba(244, 114, 182, 0.15)',
-          pointBackgroundColor: '#F472B6',
+          borderColor: TAURO_HI,
+          backgroundColor: 'rgba(255, 255, 255, 0.08)',
+          pointBackgroundColor: TAURO_HI,
+          pointBorderColor: '#161719',
           pointRadius: 4,
+          borderWidth: 2,
           fill: true,
-          tension: 0.35
+          tension: 0.25
         }
       ]
     },
@@ -1150,14 +2133,16 @@ function updateRRSSView(dedupPosts, allDateRows) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
-        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
+        y: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } }
       },
-      plugins: { legend: { labels: { color: '#CBD5E1' } } }
+      plugins: {
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { labels: { color: '#D1D3D6', boxWidth: 10 } }
+      }
     }
   });
 
-  // 2C. INTERACTIONS SNAPSHOT EVOLUTION BY PLATFORM
   const interactionsPlatformDatasets = sortedPlats.map((plat, idx) => {
     const color = getPlatformColor(plat, idx);
     return {
@@ -1168,8 +2153,10 @@ function updateRRSSView(dedupPosts, allDateRows) {
       }),
       borderColor: color,
       backgroundColor: color,
-      pointRadius: 4,
-      tension: 0.35,
+      borderWidth: idx === 0 ? 2.2 : 1.6,
+      borderDash: idx > 1 ? [4, 3] : [],
+      pointRadius: 3.5,
+      tension: 0.25,
       spanGaps: true
     };
   });
@@ -1185,14 +2172,29 @@ function updateRRSSView(dedupPosts, allDateRows) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
-        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
+        y: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } }
       },
-      plugins: { legend: { labels: { color: '#CBD5E1' } } }
+      plugins: {
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { labels: { color: '#D1D3D6', boxWidth: 10 } }
+      }
     }
   });
 
-  // 3. ENGAGEMENT RATE BY PLATFORM OVER TIME
+  // 3. ENGAGEMENT RATE BY PLATFORM
+  renderMatrixTable(
+    'table-er-plat-head',
+    'table-er-plat-body',
+    sortedDates,
+    sortedPlats,
+    (p, d) => {
+      const cell = platDateGroups[p] && platDateGroups[p][d];
+      if (!cell || cell.views <= 0) return '-';
+      return ((cell.interactions / cell.views) * 100).toFixed(2) + '%';
+    }
+  );
+
   const erDatasets = sortedPlats.map((plat, idx) => {
     const color = getPlatformColor(plat, idx);
     return {
@@ -1204,8 +2206,10 @@ function updateRRSSView(dedupPosts, allDateRows) {
       }),
       borderColor: color,
       backgroundColor: color,
-      pointRadius: 4,
-      tension: 0.3,
+      borderWidth: idx === 0 ? 2.2 : 1.6,
+      borderDash: idx > 1 ? [4, 3] : [],
+      pointRadius: 3.5,
+      tension: 0.25,
       spanGaps: true
     };
   });
@@ -1221,40 +2225,47 @@ function updateRRSSView(dedupPosts, allDateRows) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
         y: {
-          ticks: {
-            color: '#94A3B8',
-            callback: val => val + '%'
-          },
-          grid: { color: 'rgba(255,255,255,0.04)' }
+          ticks: { color: '#9FA1A5', callback: val => val + '%' },
+          grid: { color: TAURO_GRID_COLOR }
         }
       },
       plugins: {
-        legend: { labels: { color: '#CBD5E1' } },
+        legend: { labels: { color: '#D1D3D6', boxWidth: 10 } },
         tooltip: {
-          callbacks: {
-            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`
-          }
+          ...TAURO_TOOLTIP_CONFIG,
+          callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` }
         }
       }
     }
   });
 
-  // 4. ENGAGEMENT METRICS BREAKDOWN
+  // 4. ENGAGEMENT BREAKDOWN
   const metricTotals = [
-    { label: 'Likes', value: dedupPosts.reduce((s, r) => s + (Number(r.likes) || 0), 0), color: '#F472B6' },
-    { label: 'Shares', value: dedupPosts.reduce((s, r) => s + (Number(r.shares) || 0), 0), color: '#34D399' },
-    { label: 'Saves / Bookmarks', value: dedupPosts.reduce((s, r) => s + (Number(r.bookmarks) || 0) + (Number(r.favorites) || 0), 0), color: '#38BDF8' },
-    { label: 'Comments', value: dedupPosts.reduce((s, r) => s + (Number(r.comments) || 0), 0), color: '#FBBF24' },
-    { label: 'Reposts', value: dedupPosts.reduce((s, r) => s + (Number(r.repost) || 0), 0), color: '#A855F7' },
-    { label: 'Replies', value: dedupPosts.reduce((s, r) => s + (Number(r.reply) || 0), 0), color: '#60A5FA' },
-    { label: 'Other Reactions', value: dedupPosts.reduce((s, r) => s + (Number(r.all_reactions) || 0), 0), color: '#94A3B8' }
+    { label: 'Likes', value: dedupPosts.reduce((s, r) => s + (Number(r.likes) || 0), 0) },
+    { label: 'Shares', value: dedupPosts.reduce((s, r) => s + (Number(r.shares) || 0), 0) },
+    { label: 'Guardados', value: dedupPosts.reduce((s, r) => s + (Number(r.bookmarks) || 0) + (Number(r.favorites) || 0), 0) },
+    { label: 'Comentarios', value: dedupPosts.reduce((s, r) => s + (Number(r.comments) || 0), 0) },
+    { label: 'Reposts', value: dedupPosts.reduce((s, r) => s + (Number(r.repost) || 0), 0) },
+    { label: 'Respuestas', value: dedupPosts.reduce((s, r) => s + (Number(r.reply) || 0), 0) },
+    { label: 'Otras Reacciones', value: dedupPosts.reduce((s, r) => s + (Number(r.all_reactions) || 0), 0) }
   ]
-    .filter(m => m.value > 0 || ['Likes', 'Shares', 'Saves / Bookmarks', 'Comments'].includes(m.label))
+    .filter(m => m.value > 0)
     .sort((a, b) => b.value - a.value);
 
   const sumEngagementMetrics = metricTotals.reduce((s, m) => s + m.value, 0);
+
+  document.getElementById('table-engagement-breakdown-body').innerHTML = metricTotals.map((m, idx) => {
+    const pct = sumEngagementMetrics > 0 ? ((m.value / sumEngagementMetrics) * 100).toFixed(1) + '%' : '0.0%';
+    return `
+      <tr class="hover:bg-white/[0.03]">
+        <td class="py-2.5 px-4 font-display font-semibold ${idx === 0 ? 'text-white' : 'text-[#D1D3D6]'}">${escapeHtml(m.label)}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num font-medium text-white">${formatNum(m.value)}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num text-[#9FA1A5]">${pct}</td>
+      </tr>
+    `;
+  }).join('');
 
   if (chartEngagementBar) chartEngagementBar.destroy();
   chartEngagementBar = new Chart(document.getElementById('chart-engagement-breakdown'), {
@@ -1262,10 +2273,11 @@ function updateRRSSView(dedupPosts, allDateRows) {
     data: {
       labels: metricTotals.map(m => m.label),
       datasets: [{
-        label: 'Interactions',
+        label: 'Interacciones',
         data: metricTotals.map(m => m.value),
-        backgroundColor: metricTotals.map(m => m.color),
-        borderRadius: 6
+        backgroundColor: metricTotals.map((_, idx) => idx === 0 ? TAURO_HI : TAURO_LO),
+        borderRadius: 4,
+        barThickness: 22
       }]
     },
     options: {
@@ -1273,17 +2285,24 @@ function updateRRSSView(dedupPosts, allDateRows) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
-        y: { ticks: { color: '#E2E8F0', font: { weight: '600' } }, grid: { display: false } }
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
+        y: {
+          ticks: {
+            color: '#FFFFFF',
+            font: { family: "'DM Sans', sans-serif", weight: '600', size: 12 }
+          },
+          grid: { display: false }
+        }
       },
       plugins: {
         legend: { display: false },
         tooltip: {
+          ...TAURO_TOOLTIP_CONFIG,
           callbacks: {
             label: ctx => {
               const val = ctx.parsed.x || 0;
               const pct = sumEngagementMetrics > 0 ? ((val / sumEngagementMetrics) * 100).toFixed(2) : '0.00';
-              return ` ${formatNum(val)} (${pct}% of total)`;
+              return ` ${formatNum(val)} (${pct}% del total)`;
             }
           }
         }
@@ -1303,26 +2322,29 @@ function renderPostsTable() {
     (r.artist || '').toLowerCase().includes(q) ||
     (r.platform || '').toLowerCase().includes(q)
   );
-  tbody.innerHTML = filtered.slice(0, 100).map(r => {
+  tbody.innerHTML = filtered.slice(0, 150).map((r, idx) => {
     const er = r.views > 0 ? ((r.interactions / r.views) * 100).toFixed(1) + '%' : '-';
+    const isTop = idx === 0;
     return `
-      <tr class="hover:bg-slate-800/40 transition">
-        <td class="p-3">
-          <div class="font-semibold text-white">${escapeHtml(r.artist)}</div>
-          <div class="text-slate-400 text-[11px]">${escapeHtml(r.campaign)}</div>
+      <tr class="hover:bg-white/[0.03] transition">
+        <td class="py-3 px-4">
+          <div class="font-display font-semibold text-white">${escapeHtml(r.artist)}</div>
+          <div class="text-[#9FA1A5] text-[11px]">${escapeHtml(r.campaign)}</div>
         </td>
-        <td class="p-3">
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-300">
+        <td class="py-3 px-4">
+          <span class="px-2 py-0.5 rounded font-display text-[10px] font-semibold uppercase tracking-wider ${isTop ? 'bg-white text-[#161719]' : 'bg-[#131416] text-[#D1D3D6] border border-white/10'}">
             ${escapeHtml(r.platformRaw || r.platform)}
           </span>
         </td>
-        <td class="p-3 text-right font-semibold text-sky-400">${formatNum(r.views)}</td>
-        <td class="p-3 text-right text-pink-400">${formatNum(r.likes)}</td>
-        <td class="p-3 text-right text-amber-400">${formatNum(r.comments)}</td>
-        <td class="p-3 text-right text-emerald-400">${formatNum(r.shares + r.bookmarks + r.favorites)}</td>
-        <td class="p-3 text-right font-semibold text-purple-300">${er}</td>
-        <td class="p-3 text-center">
-          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="text-indigo-400 hover:underline">Open ↗</a>
+        <td class="py-3 px-4 text-right font-mono-num font-medium text-white">${formatNum(r.views)}</td>
+        <td class="py-3 px-4 text-right font-mono-num text-[#D1D3D6]">${formatNum(r.likes)}</td>
+        <td class="py-3 px-4 text-right font-mono-num text-[#9FA1A5]">${formatNum(r.comments)}</td>
+        <td class="py-3 px-4 text-right font-mono-num text-[#9FA1A5]">${formatNum(r.shares + r.bookmarks + r.favorites)}</td>
+        <td class="py-3 px-4 text-right font-mono-num font-medium text-white">${er}</td>
+        <td class="py-3 px-4 text-center">
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#131416] hover:bg-white hover:text-[#161719] border border-white/10 font-display text-[10px] font-semibold uppercase tracking-wider text-white transition">
+            Ver ↗
+          </a>
         </td>
       </tr>
     `;
@@ -1335,11 +2357,23 @@ function updateStreamsView(streams) {
   const avgDaily = streams.length > 0 ? Math.round(periodStreams / streams.length) : 0;
   let peakRow = { streams: 0, date: '-' };
   streams.forEach(r => { if (r.streams > peakRow.streams) peakRow = r; });
+
   document.getElementById('stream-kpi-period').textContent = formatNum(periodStreams);
   document.getElementById('stream-kpi-acc').textContent = formatNum(maxAcc);
   document.getElementById('stream-kpi-avg').textContent = formatNum(avgDaily);
   document.getElementById('stream-kpi-peak').textContent = formatNum(peakRow.streams);
-  document.getElementById('stream-kpi-peak-date').textContent = peakRow.date !== '-' ? `${peakRow.artist} - ${peakRow.date}` : '-';
+  document.getElementById('stream-kpi-peak-date').textContent = peakRow.date !== '-' ? `${peakRow.artist} · ${peakRow.date}` : '-';
+
+  document.getElementById('table-streams-body').innerHTML = streams.map(s => `
+    <tr class="hover:bg-white/[0.03]">
+      <td class="py-2.5 px-4 font-mono-num text-[#D1D3D6]">${escapeHtml(s.date)}</td>
+      <td class="py-2.5 px-4 font-display font-semibold text-white">${escapeHtml(s.artist)}</td>
+      <td class="py-2.5 px-4 text-[#9FA1A5]">${escapeHtml(s.song)}</td>
+      <td class="py-2.5 px-4 text-right font-mono-num text-[#22C55E] font-medium">${formatNum(s.streams)}</td>
+      <td class="py-2.5 px-4 text-right font-mono-num text-white font-medium">${formatNum(s.accumulated_streams)}</td>
+    </tr>
+  `).join('');
+
   if (chartStreams) chartStreams.destroy();
   chartStreams = new Chart(document.getElementById('chart-streams-main'), {
     type: 'bar',
@@ -1348,20 +2382,23 @@ function updateStreamsView(streams) {
       datasets: [
         {
           type: 'bar',
-          label: 'Daily Streams',
+          label: 'Streams Diarios',
           data: streams.map(s => s.streams),
-          backgroundColor: 'rgba(52, 211, 153, 0.65)',
+          backgroundColor: 'rgba(34, 197, 94, 0.85)',
           borderRadius: 4,
+          barPercentage: 0.55,
           yAxisID: 'y'
         },
         {
           type: 'line',
-          label: 'Accumulated Streams',
+          label: 'Streams Acumulados',
           data: streams.map(s => s.accumulated_streams),
-          borderColor: '#818CF8',
+          borderColor: TAURO_HI,
+          backgroundColor: TAURO_HI,
           borderWidth: 2,
-          pointRadius: 2,
-          tension: 0.3,
+          pointRadius: 3.5,
+          pointBackgroundColor: TAURO_HI,
+          tension: 0.25,
           yAxisID: 'y1'
         }
       ]
@@ -1370,11 +2407,14 @@ function updateStreamsView(streams) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8', maxRotation: 45 }, grid: { display: false } },
-        y: { position: 'left', ticks: { color: '#34D399' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-        y1: { position: 'right', ticks: { color: '#818CF8' }, grid: { display: false } }
+        x: { ticks: { color: '#9FA1A5', maxRotation: 35 }, grid: { display: false } },
+        y: { position: 'left', ticks: { color: '#22C55E' }, grid: { color: TAURO_GRID_COLOR } },
+        y1: { position: 'right', ticks: { color: '#FFFFFF' }, grid: { display: false } }
       },
-      plugins: { legend: { labels: { color: '#CBD5E1' } } }
+      plugins: {
+        tooltip: TAURO_TOOLTIP_CONFIG,
+        legend: { display: false }
+      }
     }
   });
 }
@@ -1456,24 +2496,24 @@ function buildComparisonCohorts() {
 function renderCompareSelectorPills() {
   const container = document.getElementById('compare-items-container');
   if (!COMPARE_COHORTS.length) {
-    container.innerHTML = '<span class="text-xs text-slate-400">No campaigns or artists available to compare.</span>';
+    container.innerHTML = '<span class="text-xs text-[#9FA1A5]">No hay campañas disponibles para comparar.</span>';
     return;
   }
   container.innerHTML = COMPARE_COHORTS.map((c, idx) => {
     const active = SELECTED_COHORT_KEYS.has(c.key);
-    const color = PALETTE[idx % PALETTE.length];
+    const color = TAURO_SERIES_PALETTE[idx % TAURO_SERIES_PALETTE.length];
     return `
       <button
         type="button"
         onclick="toggleCompareCohort('${c.key.replace(/'/g, "\\'")}')"
         class="px-3 py-1.5 rounded-lg text-xs font-medium border transition flex items-center gap-2 ${
           active
-            ? 'bg-slate-800 border-indigo-500 text-white shadow-sm'
-            : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
+            ? 'bg-[#26487D] border-white/40 text-white'
+            : 'bg-[#131416] border-white/10 text-[#9FA1A5] hover:border-white/25'
         }"
       >
-        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${active ? color : '#475569'}"></span>
-        <span><strong class="text-slate-200">${escapeHtml(c.artist)}</strong> — ${escapeHtml(c.campaign)}</span>
+        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${active ? color : '#525660'}"></span>
+        <span><strong class="font-display text-white">${escapeHtml(c.artist)}</strong> · ${escapeHtml(c.campaign)}</span>
       </button>
     `;
   }).join('');
@@ -1506,11 +2546,11 @@ function renderComparisonView() {
 
   const metricLabels = {
     views: 'Total Views',
-    streams: 'Daily Spotify Streams',
-    accumulated_streams: 'Accumulated Spotify Streams',
+    streams: 'Streams Diarios Spotify',
+    accumulated_streams: 'Streams Acumulados Spotify',
     likes: 'Total Likes',
-    comments: 'Total Comments',
-    shares: 'Shares & Saves',
+    comments: 'Total Comentarios',
+    shares: 'Shares & Guardados',
     engagement_rate: 'Engagement Rate (%)'
   };
   const isStreamMetric = metric === 'streams' || metric === 'accumulated_streams';
@@ -1527,8 +2567,8 @@ function renderComparisonView() {
     const dates = Object.keys(sourceMap).sort();
     if (!dates.length) {
       summaryRows.push({
-        label: `${cohort.artist} — ${cohort.campaign}`,
-        day1Date: 'No data',
+        label: `${cohort.artist} · ${cohort.campaign}`,
+        day1Date: 'Sin datos',
         day1Val: null,
         endVal: null,
         endDayNum: null,
@@ -1562,7 +2602,7 @@ function renderComparisonView() {
 
     if (!dayPoints.size) {
       summaryRows.push({
-        label: `${cohort.artist} — ${cohort.campaign}`,
+        label: `${cohort.artist} · ${cohort.campaign}`,
         day1Date: dates[0],
         day1Val: null,
         endVal: null,
@@ -1582,13 +2622,14 @@ function renderComparisonView() {
     });
 
     seriesList.push({
-      label: `${cohort.artist} — ${cohort.campaign}`,
-      color: PALETTE[idx % PALETTE.length],
+      label: `${cohort.artist} · ${cohort.campaign}`,
+      color: isStreamMetric && idx === 0 ? '#22C55E' : TAURO_SERIES_PALETTE[idx % TAURO_SERIES_PALETTE.length],
+      isDashed: idx > 1,
       dayPoints
     });
 
     summaryRows.push({
-      label: `${cohort.artist} — ${cohort.campaign}`,
+      label: `${cohort.artist} · ${cohort.campaign}`,
       day1Date: dates[0],
       day1Val: dayPoints.get(firstDayNum),
       endVal: dayPoints.get(lastDayNum),
@@ -1598,14 +2639,42 @@ function renderComparisonView() {
   });
 
   const windowDays = preset === 'ALL' ? maxObservedDay : customDays;
-  const windowLabel = preset === 'ALL' ? `All Tracked Days (Day 1 – Day ${windowDays})` : `First ${windowDays} Days (Day 1 – Day ${windowDays})`;
+  const windowLabel = preset === 'ALL' ? `Todos los Días (Día 1 – Día ${windowDays})` : `Primeros ${windowDays} Días (Día 1 – Día ${windowDays})`;
 
-  document.getElementById('compare-chart-title').textContent = `Campaign Comparison: ${metricLabels[metric]} — ${windowLabel}`;
-  document.getElementById('compare-chart-subtitle').textContent = `Multi-day trajectory comparing selected campaigns across Days 1 to ${windowDays}`;
-  document.getElementById('compare-table-title').textContent = `Campaign Comparison Summary (${windowLabel})`;
+  document.getElementById('compare-chart-title').textContent = `Comparativa: ${metricLabels[metric]} — ${windowLabel}`;
+  document.getElementById('compare-chart-subtitle').textContent = `Trayectoria multi-día comparando campañas seleccionadas del Día 1 al Día ${windowDays}`;
+  document.getElementById('compare-table-title').textContent = `Resumen Comparativo (${windowLabel})`;
 
-  const dayLabels = Array.from({ length: windowDays }, (_, i) => `Day ${i + 1}`);
-  const datasets = seriesList.map(s => ({
+  const formatMetricVal = v => {
+    if (v === null || v === undefined) return '-';
+    return isPctMetric ? `${v}%` : formatNum(v);
+  };
+
+  // Tabla día a día para el toggle de la gráfica comparativa
+  const activeDayNums = Array.from({ length: windowDays }, (_, i) => i + 1).filter(dn =>
+    seriesList.some(s => s.dayPoints.has(dn))
+  );
+  const daysToDisplay = activeDayNums.length ? activeDayNums : Array.from({ length: windowDays }, (_, i) => i + 1);
+
+  const cmpHead = document.getElementById('table-compare-days-head');
+  const cmpBody = document.getElementById('table-compare-days-body');
+  if (cmpHead && cmpBody) {
+    cmpHead.innerHTML = `
+      <tr>
+        <th class="py-2.5 px-4">Día Campaña</th>
+        ${seriesList.map(s => `<th class="py-2.5 px-4 text-right">${escapeHtml(s.label)}</th>`).join('')}
+      </tr>
+    `;
+    cmpBody.innerHTML = daysToDisplay.map(dn => `
+      <tr class="hover:bg-white/[0.03]">
+        <td class="py-2 px-4 font-mono-num text-[#D1D3D6]">Día ${dn}</td>
+        ${seriesList.map(s => `<td class="py-2 px-4 text-right font-mono-num text-white">${s.dayPoints.has(dn) ? formatMetricVal(s.dayPoints.get(dn)) : '-'}</td>`).join('')}
+      </tr>
+    `).join('');
+  }
+
+  const dayLabels = Array.from({ length: windowDays }, (_, i) => `Día ${i + 1}`);
+  const datasets = seriesList.map((s, idx) => ({
     label: s.label,
     data: Array.from({ length: windowDays }, (_, i) => {
       const dayNum = i + 1;
@@ -1613,9 +2682,11 @@ function renderComparisonView() {
     }),
     borderColor: s.color,
     backgroundColor: s.color,
-    pointRadius: 5,
-    pointHoverRadius: 7,
-    tension: 0.3,
+    borderWidth: idx === 0 ? 2.4 : 1.8,
+    borderDash: s.isDashed ? [5, 4] : [],
+    pointRadius: 4.5,
+    pointHoverRadius: 6,
+    tension: 0.25,
     spanGaps: true
   }));
 
@@ -1630,18 +2701,19 @@ function renderComparisonView() {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        x: { ticks: { color: '#9FA1A5' }, grid: { color: TAURO_GRID_COLOR } },
         y: {
           ticks: {
-            color: '#94A3B8',
+            color: '#9FA1A5',
             callback: val => isPctMetric ? val + '%' : formatNum(val)
           },
-          grid: { color: 'rgba(255,255,255,0.04)' }
+          grid: { color: TAURO_GRID_COLOR }
         }
       },
       plugins: {
-        legend: { labels: { color: '#CBD5E1' } },
+        legend: { labels: { color: '#D1D3D6', boxWidth: 10 } },
         tooltip: {
+          ...TAURO_TOOLTIP_CONFIG,
           callbacks: {
             label: ctx => {
               const v = ctx.parsed.y;
@@ -1653,17 +2725,12 @@ function renderComparisonView() {
     }
   });
 
-  const formatMetricVal = v => {
-    if (v === null || v === undefined) return '-';
-    return isPctMetric ? `${v}%` : formatNum(v);
-  };
-
   document.getElementById('compare-table-body').innerHTML = summaryRows.map(row => {
-    let growthHtml = '<span class="text-slate-500">-</span>';
+    let growthHtml = '<span class="text-[#6E7177]">-</span>';
     if (row.day1Val !== null && row.endVal !== null && row.endDayNum > 1) {
       const diff = row.endVal - row.day1Val;
       const sign = diff > 0 ? '+' : '';
-      const colorClass = diff > 0 ? 'text-emerald-400' : (diff < 0 ? 'text-rose-400' : 'text-slate-400');
+      const colorClass = diff > 0 ? 'text-white font-semibold' : (diff < 0 ? 'text-[#9FA1A5]' : 'text-[#6E7177]');
       if (isPctMetric) {
         growthHtml = `<span class="${colorClass}">${sign}${diff.toFixed(2)} pts</span>`;
       } else {
@@ -1673,17 +2740,17 @@ function renderComparisonView() {
     }
 
     const endCol = row.endVal !== null
-      ? `${formatMetricVal(row.endVal)} <span class="text-[10px] text-slate-400">(Day ${row.endDayNum})</span>`
+      ? `${formatMetricVal(row.endVal)} <span class="text-[10px] text-[#9FA1A5]">(Día ${row.endDayNum})</span>`
       : '-';
 
     return `
-      <tr class="hover:bg-slate-800/40 transition">
-        <td class="p-3 font-semibold text-white">${escapeHtml(row.label)}</td>
-        <td class="p-3 text-slate-400">${escapeHtml(row.day1Date)}</td>
-        <td class="p-3 text-right font-semibold text-sky-400">${formatMetricVal(row.day1Val)}</td>
-        <td class="p-3 text-right font-semibold text-indigo-300">${endCol}</td>
-        <td class="p-3 text-right font-semibold">${growthHtml}</td>
-        <td class="p-3 text-right font-semibold text-amber-400">${formatMetricVal(row.peakVal)}</td>
+      <tr class="hover:bg-white/[0.03] transition">
+        <td class="py-3 px-4 font-display font-semibold text-white">${escapeHtml(row.label)}</td>
+        <td class="py-3 px-4 font-mono-num text-[#9FA1A5]">${escapeHtml(row.day1Date)}</td>
+        <td class="py-3 px-4 text-right font-mono-num text-[#D1D3D6]">${formatMetricVal(row.day1Val)}</td>
+        <td class="py-3 px-4 text-right font-mono-num text-white font-medium">${endCol}</td>
+        <td class="py-3 px-4 text-right font-mono-num">${growthHtml}</td>
+        <td class="py-3 px-4 text-right font-mono-num font-medium text-white">${formatMetricVal(row.peakVal)}</td>
       </tr>
     `;
   }).join('');
@@ -1692,22 +2759,22 @@ function renderComparisonView() {
 function updateInsightsView(insights) {
   const container = document.getElementById('insights-container');
   if (!insights.length) {
-    container.innerHTML = `<div class="glass-card p-6 rounded-xl text-xs text-slate-400 md:col-span-2">No insights found for this selection. Click <strong>Generate Insights with Gemini</strong> above to analyze this artist and campaign automatically.</div>`;
+    container.innerHTML = `<div class="tauro-card p-6 rounded-xl text-xs text-[#9FA1A5] md:col-span-2">No hay conclusiones registradas para esta selección. Haz clic en <strong class="text-white">Generar Insights con Gemini</strong> para ejecutar el análisis ejecutivo.</div>`;
     return;
   }
   container.innerHTML = insights.map(item => `
-    <div class="glass-card p-6 rounded-xl space-y-3 border-l-4 ${item.isAiGenerated ? 'border-pink-500' : 'border-indigo-500'}">
+    <div class="tauro-card p-6 rounded-xl space-y-3 border-l-4 ${item.isAiGenerated ? 'border-white' : 'border-[#9FA1A5]'}">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">${escapeHtml(item.artist)}</span>
-          <h4 class="text-base font-bold text-white">${escapeHtml(item.campaign)}</h4>
+          <span class="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#9FA1A5]">${escapeHtml(item.artist)}</span>
+          <h4 class="font-display text-base font-bold text-white">${escapeHtml(item.campaign)}</h4>
         </div>
         <div class="flex items-center gap-2">
-          ${item.isAiGenerated ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 font-semibold">Gemini AI</span>` : ''}
-          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">${escapeHtml(item.created_at)}</span>
+          ${item.isAiGenerated ? `<span class="font-display text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white text-[#161719] font-bold">Gemini AI</span>` : ''}
+          <span class="font-mono-num text-[11px] px-2.5 py-1 rounded bg-[#131416] text-[#D1D3D6] border border-white/10">${escapeHtml(item.created_at)}</span>
         </div>
       </div>
-      <div class="text-xs text-slate-300 whitespace-pre-line leading-relaxed pt-2 border-t border-slate-800/80">
+      <div class="text-xs text-[#D1D3D6] whitespace-pre-line leading-relaxed pt-3 border-t border-white/10">
         ${formatInsightMarkdown(item.insight || '')}
       </div>
     </div>
@@ -1715,13 +2782,14 @@ function updateInsightsView(insights) {
 }
 
 function switchTab(tab) {
+  ACTIVE_TAB = tab;
   ['rrss', 'streams', 'compare', 'insights'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
     const btn = document.getElementById('tab-btn-' + t);
     if (t === tab) {
-      btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white flex items-center gap-2';
+      btn.className = 'tab-btn px-3.5 py-1.5 rounded-full font-display text-[11px] font-semibold uppercase tracking-wider bg-[#26487D] text-white flex items-center gap-1.5 transition';
     } else {
-      btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800/60 text-slate-300 hover:bg-slate-800 flex items-center gap-2';
+      btn.className = 'tab-btn px-3.5 py-1.5 rounded-full font-display text-[11px] font-semibold uppercase tracking-wider bg-[#1E2024] text-[#9FA1A5] hover:text-white border border-white/10 flex items-center gap-1.5 transition';
     }
   });
 }
