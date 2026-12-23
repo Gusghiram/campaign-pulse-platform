@@ -6,43 +6,105 @@
 const CONFIG = {
   GCP_PROJECT_ID: 'taurocampaigns',
   BQ_DATASET: 'music_campaigns',
+  SPREADSHEET_ID: '1yyri3E5ex6pk414kkal0yH--FqJSeQ8rQPynVOJYP8k', // Fallback if script is standalone
   USE_BIGQUERY_FOR_FACTS: true, // Automatically falls back to Hoja 1 / Streams if false
-  GEMINI_MODEL: 'gemini-3.8-flash'
+  GEMINI_MODEL: 'gemini-2.5-flash',
+  MAX_URLS_PER_CAMPAIGN_PROMPT: 5,
+  MAX_CAMPAIGNS_WHEN_ALL: 3
 };
 
-function doGet(e) {
-  if (e && e.parameter && e.parameter.api === '1') {
-    const email = (e.parameter.email || '').trim().toLowerCase();
-    const password = e.parameter.password || '';
-    const action = (e.parameter.action || '').trim().toLowerCase();
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-    // On-demand Gemini Insights endpoint triggered by the dashboard button:
-    // ?api=1&action=ai_insights&email=...&password=...&artist=...&campaign=...&save=1
-    if (action === 'ai_insights') {
-      const artistFilter = (e.parameter.artist || '').trim();
-      const campaignFilter = (e.parameter.campaign || '').trim();
-      const saveToSheet = e.parameter.save === '1';
-      const aiPayload = generateGeminiInsightsForUser(
+function getSpreadsheet_() {
+  return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+}
+
+function doGet(e) {
+  const params = (e && e.parameter) ? e.parameter : {};
+  const action = String(params.action || '').trim().toLowerCase();
+
+  if (
+    params.api === '1' ||
+    action === 'ping' ||
+    action === 'getdata' ||
+    action === 'ai_insights' ||
+    action === 'generateinsights'
+  ) {
+    return jsonResponse_(handleApiRequest_(params));
+  }
+
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('CampaignPulse | Music Label Intelligence')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  let params = (e && e.parameter) ? Object.assign({}, e.parameter) : {};
+
+  if (e && e.postData && e.postData.contents) {
+    try {
+      const body = JSON.parse(e.postData.contents);
+      if (body && typeof body === 'object') {
+        params = Object.assign(params, body);
+      }
+    } catch (parseErr) {
+      return jsonResponse_({
+        authorized: false,
+        success: false,
+        message: 'Invalid JSON request body.'
+      });
+    }
+  }
+
+  return jsonResponse_(handleApiRequest_(params));
+}
+
+function handleApiRequest_(params) {
+  try {
+    const action = String(params.action || '').trim().toLowerCase();
+
+    // Unauthenticated health check: ?api=1&action=ping
+    if (action === 'ping') {
+      return {
+        ok: true,
+        authorized: true,
+        status: 'online',
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    const email = String(params.email || '').trim().toLowerCase();
+    const password = (params.password !== undefined && params.password !== null)
+      ? String(params.password)
+      : '';
+
+    // On-demand Gemini Insights endpoint
+    if (action === 'ai_insights' || action === 'generateinsights') {
+      const artistFilter = String(params.artist || '').trim();
+      const campaignFilter = String(params.campaign || '').trim();
+      const saveToSheet = String(params.save || '0') === '1';
+
+      return generateGeminiInsightsForUser(
         email,
         password,
         artistFilter,
         campaignFilter,
         saveToSheet
       );
-      return ContentService
-        .createTextOutput(JSON.stringify(aiPayload))
-        .setMimeType(ContentService.MimeType.JSON);
     }
 
-    const payload = getDashboardPayload(email, password);
-    return ContentService
-      .createTextOutput(JSON.stringify(payload))
-      .setMimeType(ContentService.MimeType.JSON);
+    return getDashboardPayload(email, password);
+  } catch (err) {
+    return {
+      authorized: false,
+      success: false,
+      message: 'Server error: ' + (err && err.message ? err.message : String(err))
+    };
   }
-
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('CampaignPulse | Music Label Intelligence')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function normalizeArtist(name) {
@@ -77,7 +139,9 @@ function getFieldCI(rowObj, targetKey) {
 
 function validateGovernanceUser(govRows, email, password) {
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const cleanPassword = String(password ?? '').trim();
+  const cleanPassword = (password !== undefined && password !== null)
+    ? String(password).trim()
+    : '';
 
   const userRows = govRows.filter(r => {
     const rowEmail = String(getFieldCI(r, 'email') || '').trim().toLowerCase();
@@ -114,7 +178,9 @@ function validateGovernanceUser(govRows, email, password) {
 
 function getDashboardPayload(emailInput, passwordInput) {
   const email = String(emailInput || '').trim().toLowerCase();
-  const password = String(passwordInput ?? '').trim();
+  const password = (passwordInput !== undefined && passwordInput !== null)
+    ? String(passwordInput).trim()
+    : '';
 
   if (!email) {
     return { authorized: false, message: 'Please provide a valid email address.' };
@@ -239,7 +305,7 @@ function getDashboardPayload(emailInput, passwordInput) {
 // ============================================================================
 
 /**
- * Triggered on demand when the user clicks "Generate Insights with Gemini".
+ * Triggered on demand when the user clicks "Insights IA".
  */
 function generateGeminiInsightsForUser(email, password, artistFilter, campaignFilter, saveToSheet) {
   const baseData = getDashboardPayload(email, password);
@@ -268,13 +334,11 @@ function generateGeminiInsightsForUser(email, password, artistFilter, campaignFi
     };
   }
 
-  // Pass governance-filtered GSheet insights into the cohort builder
   const cohorts = buildCampaignCohortsForAI_(filteredRrss, filteredStreams, baseData.insights || []);
   const generatedList = [];
   const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 
-  // Process up to 3 cohorts per on-demand click to stay fast and within free-tier RPM limits
-  cohorts.slice(0, 3).forEach(cohort => {
+  cohorts.slice(0, CONFIG.MAX_CAMPAIGNS_WHEN_ALL).forEach(cohort => {
     const insightText = callGeminiForCampaign_(cohort);
     const entry = {
       artist: cohort.artist,
@@ -344,7 +408,6 @@ function buildCampaignCohortsForAI_(rrssRows, streamRows, sheetInsights) {
     const avgER = totalViews > 0 ? ((totalInteractions / totalViews) * 100).toFixed(2) : '0.00';
     const saveShareRate = totalViews > 0 ? ((totalSharesSaves / totalViews) * 100).toFixed(2) : '0.00';
 
-    // Aggregate BigQuery performance by platform
     const platMap = new Map();
     sortedPosts.forEach(p => {
       const platName = p.platform || 'Other';
@@ -367,7 +430,6 @@ function buildCampaignCohortsForAI_(rrssRows, streamRows, sheetInsights) {
         viralityPct: pl.views > 0 ? ((pl.sharesSaves / pl.views) * 100).toFixed(2) : '0.00'
       }));
 
-    // Streaming summary & growth trajectory
     const sortedStreams = c.streams.sort((a, b) => a.date.localeCompare(b.date));
     const firstStream = sortedStreams.length ? sortedStreams[0] : null;
     const latestStream = sortedStreams.length ? sortedStreams[sortedStreams.length - 1] : null;
@@ -376,7 +438,6 @@ function buildCampaignCohortsForAI_(rrssRows, streamRows, sheetInsights) {
       ? (((latestStream.streams - firstStream.streams) / firstStream.streams) * 100).toFixed(1)
       : null;
 
-    // Match Google Sheet Insights (current campaign + artist historical campaigns)
     const artistLower = c.artist.toLowerCase();
     const campaignLower = c.campaign.toLowerCase();
     const artistSheetInsights = (sheetInsights || [])
@@ -401,7 +462,7 @@ function buildCampaignCohortsForAI_(rrssRows, streamRows, sheetInsights) {
       avgER,
       saveShareRate,
       platformBreakdown,
-      topPosts: sortedPosts.slice(0, 6),
+      topPosts: sortedPosts.slice(0, CONFIG.MAX_URLS_PER_CAMPAIGN_PROMPT),
       streamSummary: latestStream
         ? {
             firstDate: firstStream.date,
@@ -418,9 +479,6 @@ function buildCampaignCohortsForAI_(rrssRows, streamRows, sheetInsights) {
   });
 }
 
-/**
- * Calls Gemini API using BigQuery metrics + Google Sheet historical insights + URL Context.
- */
 function callGeminiForCampaign_(cohort) {
   const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!apiKey) {
@@ -487,11 +545,11 @@ INSTRUCTIONS:
 1. Synthesize BOTH the quantitative performance data (RRSS platforms, virality rates, URLs, Spotify streams) AND the qualitative historical insights above. Do NOT repeat or copy-paste prior notes verbatim—use them as baseline context to validate trends, spot shifts, and generate NEW net-incremental insights. Do not mention internal data tools like "BigQuery" or "Google Sheets" in your response; refer naturally to RRSS performance, streaming data, and prior campaign learnings.
 2. Use URL Context to inspect any publicly accessible content from the URLs above (e.g., YouTube videos/Shorts). If a social platform blocks direct URL fetching, rely strictly on the metrics and historical context provided.
 3. Deliver a sharp, executive strategic playbook formatted strictly as 5 bullet points using "• **Title:**" syntax (no markdown "#" headings, no intro/outro text):
-   • **Insights:** Net-new findings from analyzing the RRSS and streams performance alongside prior campaign learnings (what is accelerating, plateauing, or diverging from past benchmarks).
-   • **Recommended Post Types & Creative Angles:** Specific content formats, hook structures, video lengths, and UGC vs. official asset mixes to prioritize based on platform ER and save/share signals.
-   • **Future Campaign Strategy & Rollout:** Tactical multi-phase campaign structure (pre-save/tease, creator seeding waves, cross-channel funnel from short-form video to Spotify conversion).
-   • **Audience Segmentation & Targeting:** High-intent audience personas, behavioral retargeting pools (e.g., high-save vs. passive-view cohorts), and platform-specific demographic/interest segments for future campaigns.
-   • **Additional Strategic Levers (KPIs & Testing):** Concrete A/B tests, release cadence adjustments, and target KPI benchmarks for the next campaign cycle.
+  - **Insights:** Net-new findings from analyzing the RRSS and streams performance alongside prior campaign learnings (what is accelerating, plateauing, or diverging from past benchmarks).
+  - **Recommended Post Types & Creative Angles:** Specific content formats, hook structures, video lengths, and UGC vs. official asset mixes to prioritize based on platform ER and save/share signals.
+  - **Future Campaign Strategy & Rollout:** Tactical multi-phase campaign structure (pre-save/tease, creator seeding waves, cross-channel funnel from short-form video to Spotify conversion).
+  - **Audience Segmentation & Targeting:** High-intent audience personas, behavioral retargeting pools (e.g., high-save vs. passive-view cohorts), and platform-specific demographic/interest segments for future campaigns.
+  - **Additional Strategic Levers (KPIs & Testing):** Concrete A/B tests, release cadence adjustments, and target KPI benchmarks for the next campaign cycle.
 `.trim();
 
   const payload = {
@@ -522,10 +580,17 @@ INSTRUCTIONS:
 
   const response = UrlFetchApp.fetch(endpoint, options);
   const statusCode = response.getResponseCode();
-  const body = JSON.parse(response.getContentText());
+  const rawText = response.getContentText();
+
+  let body = {};
+  try {
+    body = JSON.parse(rawText);
+  } catch (parseErr) {
+    throw new Error(`Gemini API Error (${statusCode}): Non-JSON response: ${rawText.slice(0, 200)}`);
+  }
 
   if (statusCode !== 200) {
-    const errMsg = (body.error && body.error.message) ? body.error.message : response.getContentText();
+    const errMsg = (body.error && body.error.message) ? body.error.message : rawText;
     throw new Error(`Gemini API Error (${statusCode}): ${errMsg}`);
   }
 
@@ -537,9 +602,9 @@ INSTRUCTIONS:
 }
 
 function saveInsightToSheet_(artist, campaign, createdAt, insightText) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   const sheet = ss.getSheets().find(s => s.getName().trim().toLowerCase() === 'insights');
-  if (!sheet) return;
+  if (!sheet || sheet.getLastColumn() < 1) return;
 
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   const newRow = headers.map(h => {
@@ -657,7 +722,7 @@ function executeBigQueryRequest(request) {
 }
 
 function getSheetObjects(sheetName) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   const target = sheetName.trim().toLowerCase();
   const sheet = ss.getSheets().find(s => s.getName().trim().toLowerCase() === target);
   if (!sheet) return [];
