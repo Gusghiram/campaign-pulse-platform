@@ -119,6 +119,51 @@ body {
 </head>
 <body class="antialiased selection:bg-white selection:text-black">
 
+  <!-- LOGIN OVERLAY (Visible immediately until authenticated) -->
+  <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: radial-gradient(circle at 80% 15%, #1B263B 0%, #161719 60%);">
+    <div class="w-full max-w-md card-surface rounded-2xl p-8 shadow-2xl border border-white/15">
+      <div class="flex flex-col items-center text-center mb-7">
+        <img src="TAURO_logo_VERSIONES_H2%20(1).png" alt="TAURO" class="h-10 w-auto object-contain mb-2" onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');">
+        <div id="login-logo-fallback" class="hidden font-display font-bold tracking-[0.24em] text-2xl text-white mb-1">TAURO</div>
+        <div class="text-[11px] font-mono-num uppercase tracking-[0.2em] text-[#9FA1A5]">Campaign Pulse · Analytics</div>
+        <h2 class="font-display text-xl font-bold text-white mt-4">Acceso de clientes</h2>
+        <p class="text-xs text-[#9FA1A5] mt-1">Ingresa con tu correo y contraseña registrados en Governance.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5] mb-1.5">Correo electrónico</label>
+          <input id="login-email" type="email" required autocomplete="username" placeholder="nombre@sello.com"
+            class="w-full bg-[#161719] border border-white/15 text-white text-sm rounded-lg px-3.5 py-2.5 placeholder-[#6E7177] focus:outline-none focus:border-white/50">
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5] mb-1.5">Contraseña</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full bg-[#161719] border border-white/15 text-white text-sm rounded-lg px-3.5 py-2.5 pr-10 placeholder-[#6E7177] focus:outline-none focus:border-white/50">
+            <button type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar contraseña"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9FA1A5] hover:text-white cursor-pointer">
+              <i id="pwd-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3.5 py-2.5 leading-relaxed"></div>
+
+        <button id="login-submit" type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-60 text-black text-sm font-semibold py-2.5 rounded-lg transition cursor-pointer">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span id="login-submit-label">Iniciar sesión</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-white/10 text-center text-[10px] font-mono-num tracking-[0.16em] text-[#6E7177]">
+        TAURO ON / OFFLINE SOLUTIONS
+      </div>
+    </div>
+  </div>
+
   <!-- TOP HEADER & FILTERS -->
   <header style="background-color: var(--bg-hero);" class="border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
@@ -129,7 +174,7 @@ body {
           <div class="h-6 w-px bg-white/15"></div>
           <div>
             <div class="text-[11px] font-mono-num uppercase tracking-[0.18em] text-[#9FA1A5]">Campaign Pulse · Analytics</div>
-            <h1 id="hero-campaign-title" class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">Cargando campañas...</h1>
+            <h1 id="hero-campaign-title" class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">Inicia sesión para cargar campañas</h1>
           </div>
         </div>
 
@@ -156,7 +201,7 @@ body {
             </select>
           </div>
 
-          <div class="flex items-end gap-2 pt-4 sm:pt-4">
+          <div class="flex items-end gap-2 pt-4">
             <button id="btn-ai-insights" onclick="generateAIInsights()" class="inline-flex items-center gap-2 bg-[#1B263B] hover:bg-[#25467A] border border-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
               <span>Insights IA</span>
@@ -166,12 +211,17 @@ body {
               <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
               <span>Descargar PDF</span>
             </button>
+
+            <button id="btn-logout" onclick="logout()" title="Cerrar sesión" class="inline-flex items-center gap-1.5 bg-[#161719] hover:bg-white/10 border border-white/15 text-[#9FA1A5] hover:text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Salir</span>
+            </button>
           </div>
         </div>
       </div>
 
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9FA1A5] font-mono-num">
-        <div id="status-cutoff">Corte: sincronizando con BigQuery...</div>
+        <div id="status-cutoff">Corte: esperando autenticación...</div>
         <div id="status-record-count">0 registros activos</div>
       </div>
     </div>
@@ -233,16 +283,16 @@ body {
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
 
-    <!-- AI INSIGHTS DRAWER (Hidden until triggered) -->
+    <!-- AI INSIGHTS DRAWER -->
     <section id="ai-insights-panel" class="hidden card-navy rounded-xl p-6">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
           <h2 class="font-display font-bold text-base tracking-wide uppercase">Análisis Ejecutivo · Gemini IA</h2>
         </div>
-        <button onclick="document.getElementById('ai-insights-panel').classList.add('hidden')" class="text-xs text-[#9FA1A5] hover:text-white">Cerrar ✕</button>
+        <button onclick="document.getElementById('ai-insights-panel').classList.add('hidden')" class="text-xs text-[#9FA1A5] hover:text-white cursor-pointer">Cerrar ✕</button>
       </div>
-      <div id="ai-insights-content" class="text-sm text-neutral-200 leading-relaxed space-y-2"></div>
+      <div id="ai-insights-content" class="text-sm text-neutral-200 leading-relaxed space-y-3"></div>
     </section>
 
     <!-- 01. RESUMEN EJECUTIVO & HALLAZGOS -->
@@ -250,7 +300,7 @@ body {
       <div class="flex items-baseline justify-between">
         <div>
           <span class="text-xs font-mono-num text-[#9FA1A5] tracking-widest">01 · RESUMEN EJECUTIVO</span>
-          <h2 id="headline-summary" class="font-display text-2xl sm:text-3xl font-bold mt-1">Cargando métricas...</h2>
+          <h2 id="headline-summary" class="font-display text-2xl sm:text-3xl font-bold mt-1">—</h2>
         </div>
       </div>
 
@@ -327,14 +377,14 @@ body {
               </tr>
             </thead>
             <tbody id="platform-table-body" class="divide-y divide-white/5 text-sm font-mono-num">
-              <tr><td colspan="8" class="py-6 text-center text-[#6E7177]">Cargando datos...</td></tr>
+              <tr><td colspan="8" class="py-6 text-center text-[#6E7177]">Inicia sesión para ver datos</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 04. SPOTIFY STREAMING EVOLUTION (If available in payload) -->
+    <!-- 04. SPOTIFY STREAMING EVOLUTION -->
     <section id="sec-spotify" class="space-y-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div>
@@ -342,7 +392,7 @@ body {
           <h2 class="font-display text-2xl font-bold mt-1">Evolución de reproducciones en audio</h2>
         </div>
         <div id="spotify-total-badge" class="text-xs font-mono-num bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-3 py-1 rounded-full">
-          Streams totales: —
+          Streams acumulados: —
         </div>
       </div>
 
@@ -365,7 +415,7 @@ body {
         </div>
 
         <div class="flex items-center gap-2">
-          <input id="search-witness" type="text" placeholder="Buscar cuenta, liga o plataforma..." class="bg-[#1E2024] border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white placeholder-[#6E7177] focus:outline-none focus:border-white/40 w-64">
+          <input id="search-witness" type="text" placeholder="Buscar cuenta, liga, artista o red..." class="bg-[#1E2024] border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white placeholder-[#6E7177] focus:outline-none focus:border-white/40 w-64">
         </div>
       </div>
 
@@ -385,7 +435,7 @@ body {
               </tr>
             </thead>
             <tbody id="witness-table-body" class="divide-y divide-white/5 text-xs font-mono-num">
-              <tr><td colspan="8" class="py-8 text-center text-[#6E7177]">Cargando testigos...</td></tr>
+              <tr><td colspan="8" class="py-8 text-center text-[#6E7177]">Inicia sesión para ver testigos</td></tr>
             </tbody>
           </table>
         </div>
@@ -402,7 +452,12 @@ body {
 // ============================================================================
 // CONFIGURACIÓN Y ESTADO GLOBAL
 // ============================================================================
-const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwHaPPI4vfNV2Mn-aq6FMB1uCIKztctXZyFSdFbqlKkrvurTwdxjBRglSPg0_rSl3Xh/exec';
+const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbzjMmQBSGyZzqiRtyEHpAyIw0rKyAjabytXerhEZIfBsMUVzySP_GyeLV5tq-x3nt1j/exec;
+
+let sessionCreds = {
+  email: sessionStorage.getItem('cp_email') || '',
+  password: sessionStorage.getItem('cp_password') || ''
+};
 
 let rawPostsData = [];
 let rawSpotifyData = [];
@@ -416,18 +471,179 @@ const fmtCompact = (n) => {
   return Math.round(n).toString();
 };
 
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[m]);
+}
+
+function safeUrl(url) {
+  const s = String(url || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+
+function formatInsightText(text) {
+  return escapeHtml(text || '')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
 // ============================================================================
-// INICIALIZACIÓN Y CARGA DE DATOS
+// TRANSPORTE API (POST text/plain evita CORS OPTIONS preflight en Apps Script)
+// ============================================================================
+async function fetchApi(payload) {
+  const res = await fetch(APPS_SCRIPT_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    redirect: 'follow',
+    body: JSON.stringify({ api: '1', ...payload })
+  });
+
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    throw new Error('La API no devolvió JSON válido (revisa despliegue Web App y permisos "Anyone").');
+  }
+}
+
+// ============================================================================
+// INICIALIZACIÓN, LOGIN Y SESIÓN
 // ============================================================================
 document.addEventListener('DOMContentLoaded', async () => {
   lucide.createIcons();
   bindFilterEvents();
-  await loadCampaignData();
+
+  const loginForm = document.getElementById('login-form');
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const password = document.getElementById('login-password').value;
+    await attemptLogin(email, password);
+  });
+
+  if (sessionCreds.email) {
+    document.getElementById('login-email').value = sessionCreds.email;
+  }
+
+  // Auto-resume only if both email and password exist in current tab session
+  if (sessionCreds.email && sessionCreds.password) {
+    await attemptLogin(sessionCreds.email, sessionCreds.password);
+  }
 });
+
+function togglePasswordVisibility() {
+  const input = document.getElementById('login-password');
+  const icon = document.getElementById('pwd-eye-icon');
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+  lucide.createIcons();
+}
+
+function showLoginError(message) {
+  const errBox = document.getElementById('login-error');
+  if (!message) {
+    errBox.classList.add('hidden');
+    errBox.textContent = '';
+    return;
+  }
+  errBox.textContent = message;
+  errBox.classList.remove('hidden');
+}
+
+function setLoginLoading(loading) {
+  const btn = document.getElementById('login-submit');
+  const label = document.getElementById('login-submit-label');
+  btn.disabled = loading;
+  label.textContent = loading ? 'Verificando acceso...' : 'Iniciar sesión';
+}
+
+async function attemptLogin(email, password) {
+  showLoginError('');
+  if (!email || !password) {
+    showLoginError('Ingresa correo y contraseña.');
+    return;
+  }
+
+  setLoginLoading(true);
+  try {
+    const json = await fetchApi({
+      action: 'getData',
+      email,
+      password
+    });
+
+    if (!json || json.authorized === false) {
+      sessionStorage.removeItem('cp_password');
+      sessionCreds.password = '';
+      showLoginError((json && json.message) || 'Acceso denegado. Verifica tus credenciales.');
+      document.getElementById('login-overlay').classList.remove('hidden');
+      return;
+    }
+
+    sessionCreds = { email, password };
+    sessionStorage.setItem('cp_email', email);
+    sessionStorage.setItem('cp_password', password);
+
+    const rrssRows = json.posts || json.rrss || json.data || [];
+    const latestOnly = rrssRows.some(r => typeof r.is_latest_snapshot === 'boolean')
+      ? rrssRows.filter(r => r.is_latest_snapshot === true)
+      : rrssRows;
+
+    rawPostsData = normalizePosts(latestOnly);
+    rawSpotifyData = Array.isArray(json.spotify || json.streams) ? (json.spotify || json.streams) : [];
+
+    populateFilterDropdowns();
+    applyURLQueryParams();
+    renderDashboard();
+
+    document.getElementById('login-overlay').classList.add('hidden');
+    document.getElementById('login-password').value = '';
+    lucide.createIcons();
+  } catch (err) {
+    console.error('Error cargando API:', err);
+    showLoginError(
+      err && err.message && err.message.includes('JSON')
+        ? err.message
+        : 'Error de conexión con la API. Verifica que el Web App esté desplegado como "Anyone" y en una Nueva Versión.'
+    );
+    document.getElementById('hero-campaign-title').textContent = 'Error de conexión con API';
+  } finally {
+    setLoginLoading(false);
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('cp_email');
+  sessionStorage.removeItem('cp_password');
+  sessionCreds = { email: '', password: '' };
+  rawPostsData = [];
+  rawSpotifyData = [];
+
+  Object.keys(charts).forEach(k => {
+    if (charts[k]) charts[k].destroy();
+  });
+  charts = {};
+
+  document.getElementById('ai-insights-panel').classList.add('hidden');
+  document.getElementById('ai-insights-content').innerHTML = '';
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('hero-campaign-title').textContent = 'Inicia sesión para cargar campañas';
+  document.getElementById('status-cutoff').textContent = 'Corte: esperando autenticación...';
+  document.getElementById('status-record-count').textContent = '0 registros activos';
+  showLoginError('');
+  document.getElementById('login-overlay').classList.remove('hidden');
+}
 
 function bindFilterEvents() {
   ['filter-artist', 'filter-campaign', 'filter-platform'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', (e) => {
+    document.getElementById(id)?.addEventListener('change', () => {
       if (id === 'filter-artist') populateCampaignDropdown();
       renderDashboard();
     });
@@ -448,23 +664,6 @@ function scrollToWitnesses(e) {
   window.scrollTo({ top, behavior: 'smooth' });
 }
 
-async function loadCampaignData() {
-  try {
-    const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getData`);
-    const json = await res.json();
-
-    rawPostsData = normalizePosts(json.posts || json.rrss || json.data || []);
-    rawSpotifyData = json.spotify || json.streams || [];
-
-    populateFilterDropdowns();
-    applyURLQueryParams();
-    renderDashboard();
-  } catch (err) {
-    console.error('Error cargando API:', err);
-    document.getElementById('hero-campaign-title').textContent = 'Error de conexión con API';
-  }
-}
-
 function normalizePosts(rows) {
   return rows.map(r => ({
     artist: (r.artist || r.artista || 'Artista').toString().trim(),
@@ -475,7 +674,7 @@ function normalizePosts(rows) {
     likes: Number(r.likes ?? r.me_gusta ?? 0) || 0,
     comments: Number(r.comments ?? r.comentarios ?? 0) || 0,
     shares: Number(r.shares ?? r.compartidos ?? 0) || 0,
-    date: (r.date || r.fecha || r.scraped_at || '').toString().trim()
+    date: (r.date || r.created_at || r.fecha || r.scraped_at || '').toString().trim()
   }));
 }
 
@@ -483,12 +682,12 @@ function populateFilterDropdowns() {
   const artists = [...new Set(rawPostsData.map(r => r.artist))].sort();
   const artistSel = document.getElementById('filter-artist');
   artistSel.innerHTML = `<option value="ALL">Todos los artistas</option>` +
-    artists.map(a => `<option value="${a}">${a}</option>`).join('');
+    artists.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
 
   const platforms = [...new Set(rawPostsData.map(r => r.platform))].sort();
   const platSel = document.getElementById('filter-platform');
   platSel.innerHTML = `<option value="ALL">Todas</option>` +
-    platforms.map(p => `<option value="${p}">${p}</option>`).join('');
+    platforms.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
 
   populateCampaignDropdown();
 }
@@ -502,19 +701,22 @@ function populateCampaignDropdown() {
   const campaigns = [...new Set(subset.map(r => r.campaign))].sort();
   const campSel = document.getElementById('filter-campaign');
   campSel.innerHTML = `<option value="ALL">Todas las campañas</option>` +
-    campaigns.map(c => `<option value="${c}">${c}</option>`).join('');
+    campaigns.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 }
 
 function applyURLQueryParams() {
   const params = new URLSearchParams(window.location.search);
   const qArtist = params.get('artist');
   const qCampaign = params.get('campaign');
-  if (qArtist) {
-    document.getElementById('filter-artist').value = qArtist;
+  const artistSel = document.getElementById('filter-artist');
+  const campSel = document.getElementById('filter-campaign');
+
+  if (qArtist && [...artistSel.options].some(o => o.value === qArtist)) {
+    artistSel.value = qArtist;
     populateCampaignDropdown();
   }
-  if (qCampaign) {
-    document.getElementById('filter-campaign').value = qCampaign;
+  if (qCampaign && [...campSel.options].some(o => o.value === qCampaign)) {
+    campSel.value = qCampaign;
   }
 }
 
@@ -548,7 +750,6 @@ function renderDashboard() {
   const latestDate = dates.length ? dates[dates.length - 1] : new Date().toISOString().slice(0, 10);
   document.getElementById('status-cutoff').textContent = `Corte al ${latestDate}`;
 
-  // Agregaciones
   let views = 0, likes = 0, comments = 0, shares = 0;
   const handles = new Set();
   const platMap = {};
@@ -559,7 +760,7 @@ function renderDashboard() {
     comments += r.comments;
     shares += r.shares;
 
-    const m = r.url.match(/@([a-zA-Z0-9._]+)/);
+    const m = (r.url || '').match(/@([a-zA-Z0-9._]+)/);
     if (m) handles.add(m[1]);
 
     if (!platMap[r.platform]) platMap[r.platform] = { pubs: 0, views: 0, likes: 0, comments: 0, shares: 0 };
@@ -579,7 +780,6 @@ function renderDashboard() {
   const sharesShare = interactions > 0 ? ((shares / interactions) * 100).toFixed(1) : '0.0';
   const commentsShare = interactions > 0 ? ((comments / interactions) * 100).toFixed(1) : '0.0';
 
-  // Sticky KPIs
   document.getElementById('kpi-views').textContent = fmtCompact(views);
   document.getElementById('kpi-avg-views').textContent = `≈${fmtCompact(avgViews)} / pub`;
   document.getElementById('kpi-interactions').textContent = fmtCompact(interactions);
@@ -593,7 +793,6 @@ function renderDashboard() {
   document.getElementById('kpi-posts').textContent = fmtInt(rows.length);
   document.getElementById('kpi-accounts').textContent = `${handles.size}+ cuentas`;
 
-  // Resumen Ejecutivo
   document.getElementById('headline-summary').textContent = `${fmtCompact(views)} vistas en ${fmtInt(rows.length)} publicaciones.`;
   document.getElementById('takeaway-1').textContent = `El ${erViews}% de las reproducciones generó una interacción directa (like, comentario o compartido).`;
   document.getElementById('takeaway-2').textContent = `La canción viajó por compartidos: ${fmtCompact(shares)} envíos, el ${sharesShare}% de todas las interacciones.`;
@@ -699,7 +898,7 @@ function renderPlatformTable(platMap, totalPubs, totalViews, totalLikes, totalCo
     const er = st.views > 0 ? ((inter / st.views) * 100).toFixed(1) : '0.0';
     return `
       <tr class="hover:bg-white/[0.02]">
-        <td class="py-3 px-4 font-sans font-semibold text-white">${plat}</td>
+        <td class="py-3 px-4 font-sans font-semibold text-white">${escapeHtml(plat)}</td>
         <td class="py-3 px-4 text-right">${fmtInt(st.pubs)}</td>
         <td class="py-3 px-4 text-right">${fmtInt(st.views)}</td>
         <td class="py-3 px-4 text-right">${fmtInt(st.likes)}</td>
@@ -725,35 +924,58 @@ function renderPlatformTable(platMap, totalPubs, totalViews, totalLikes, totalCo
 
 function renderSpotifyChart() {
   if (charts.spotify) charts.spotify.destroy();
-  const artist = document.getElementById('filter-artist').value;
-  const campaign = document.getElementById('filter-campaign').value;
+  const artistLower = document.getElementById('filter-artist').value.trim().toLowerCase();
+  const campLower = document.getElementById('filter-campaign').value.trim().toLowerCase();
 
   const filtered = rawSpotifyData.filter(s => {
-    const a = (s.artist || s.artista || '').trim();
-    const c = (s.campaign || s.track || s.cancion || '').trim();
-    if (artist !== 'ALL' && a !== artist) return false;
-    if (campaign !== 'ALL' && c !== campaign) return false;
+    const a = (s.artist || s.artista || '').toString().trim().toLowerCase();
+    const c = (s.song || s.campaign || s.track || s.cancion || '').toString().trim().toLowerCase();
+    if (artistLower !== 'all' && a !== artistLower) return false;
+    if (campLower !== 'all' && c !== campLower) return false;
     return true;
-  }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  });
 
   const emptyEl = document.getElementById('empty-chart-spotify');
   if (!filtered.length) {
     emptyEl.classList.remove('hidden');
-    document.getElementById('spotify-total-badge').textContent = 'Streams totales: —';
+    document.getElementById('spotify-total-badge').textContent = 'Streams acumulados: —';
     return;
   }
 
   emptyEl.classList.add('hidden');
-  const maxStreams = Math.max(...filtered.map(s => Number(s.streams || s.total_streams || 0)));
-  document.getElementById('spotify-total-badge').textContent = `Streams acumulados: ${fmtInt(maxStreams)}`;
+
+  // Sum daily streams per date across filtered tracks
+  const byDate = new Map();
+  // Sum max accumulated_streams per unique artist+song pair
+  const maxAccumByTrack = new Map();
+
+  filtered.forEach(s => {
+    const dateKey = (s.date || s.fecha || '').toString().trim();
+    const daily = Number(s.streams || s.total_streams || 0) || 0;
+    const accum = Number(s.accumulated_streams ?? s.total_streams ?? s.streams ?? 0) || 0;
+    const trackKey = `${(s.artist || '').toLowerCase()}|||${(s.song || s.campaign || s.track || '').toLowerCase()}`;
+
+    if (dateKey) {
+      byDate.set(dateKey, (byDate.get(dateKey) || 0) + daily);
+    }
+    if (!maxAccumByTrack.has(trackKey) || accum > maxAccumByTrack.get(trackKey)) {
+      maxAccumByTrack.set(trackKey, accum);
+    }
+  });
+
+  const sortedDates = Array.from(byDate.keys()).sort((a, b) => a.localeCompare(b));
+  const seriesValues = sortedDates.map(d => byDate.get(d));
+  const totalAccumulated = Array.from(maxAccumByTrack.values()).reduce((sum, v) => sum + v, 0);
+
+  document.getElementById('spotify-total-badge').textContent = `Streams acumulados: ${fmtInt(totalAccumulated)}`;
 
   charts.spotify = new Chart(document.getElementById('chart-spotify-streams'), {
     type: 'line',
     data: {
-      labels: filtered.map(s => s.date || s.fecha),
+      labels: sortedDates,
       datasets: [{
-        label: 'Streams Spotify',
-        data: filtered.map(s => Number(s.streams || s.total_streams || 0)),
+        label: 'Streams diarios Spotify',
+        data: seriesValues,
         borderColor: '#22C55E',
         backgroundColor: 'rgba(34, 197, 94, 0.12)',
         fill: true,
@@ -776,7 +998,12 @@ function renderSpotifyChart() {
 function renderWitnessTable(rows) {
   const q = (document.getElementById('search-witness')?.value || '').toLowerCase().trim();
   const filtered = q
-    ? rows.filter(r => r.url.toLowerCase().includes(q) || r.platform.toLowerCase().includes(q))
+    ? rows.filter(r =>
+        (r.url || '').toLowerCase().includes(q) ||
+        (r.platform || '').toLowerCase().includes(q) ||
+        (r.artist || '').toLowerCase().includes(q) ||
+        (r.campaign || '').toLowerCase().includes(q)
+      )
     : rows;
 
   const tbody = document.getElementById('witness-table-body');
@@ -785,28 +1012,37 @@ function renderWitnessTable(rows) {
     return;
   }
 
-  tbody.innerHTML = filtered.map((r, idx) => `
-    <tr class="hover:bg-white/[0.02]">
-      <td class="py-2.5 px-4 text-[#6E7177]">${String(idx + 1).padStart(3, '0')}</td>
-      <td class="py-2.5 px-4 text-white">${r.platform}</td>
-      <td class="py-2.5 px-4 max-w-md truncate">
-        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">
-          ${r.url.replace(/^https?:\/\//, '')}
-        </a>
-      </td>
-      <td class="py-2.5 px-4 text-right">${fmtInt(r.views)}</td>
-      <td class="py-2.5 px-4 text-right">${fmtInt(r.likes)}</td>
-      <td class="py-2.5 px-4 text-right">${fmtInt(r.comments)}</td>
-      <td class="py-2.5 px-4 text-right">${fmtInt(r.shares)}</td>
-      <td class="py-2.5 px-4 text-right text-[#9FA1A5]">${r.date || '—'}</td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = filtered.map((r, idx) => {
+    const href = safeUrl(r.url);
+    const label = escapeHtml((r.url || '').replace(/^https?:\/\//i, '') || 'Sin liga');
+    const linkHtml = href
+      ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">${label}</a>`
+      : `<span class="text-[#6E7177]">${label}</span>`;
+
+    return `
+      <tr class="hover:bg-white/[0.02]">
+        <td class="py-2.5 px-4 text-[#6E7177]">${String(idx + 1).padStart(3, '0')}</td>
+        <td class="py-2.5 px-4 text-white">${escapeHtml(r.platform)}</td>
+        <td class="py-2.5 px-4 max-w-md truncate">${linkHtml}</td>
+        <td class="py-2.5 px-4 text-right">${fmtInt(r.views)}</td>
+        <td class="py-2.5 px-4 text-right">${fmtInt(r.likes)}</td>
+        <td class="py-2.5 px-4 text-right">${fmtInt(r.comments)}</td>
+        <td class="py-2.5 px-4 text-right">${fmtInt(r.shares)}</td>
+        <td class="py-2.5 px-4 text-right text-[#9FA1A5]">${escapeHtml(r.date || '—')}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 // ============================================================================
 // GENERACIÓN DE INSIGHTS IA (ON-DEMAND)
 // ============================================================================
 async function generateAIInsights() {
+  if (!sessionCreds.email || !sessionCreds.password) {
+    document.getElementById('login-overlay').classList.remove('hidden');
+    return;
+  }
+
   const panel = document.getElementById('ai-insights-panel');
   const content = document.getElementById('ai-insights-content');
   const btn = document.getElementById('btn-ai-insights');
@@ -818,12 +1054,48 @@ async function generateAIInsights() {
   try {
     const artist = document.getElementById('filter-artist').value;
     const campaign = document.getElementById('filter-campaign').value;
-    const url = `${APPS_SCRIPT_API_URL}?action=generateInsights&artist=${encodeURIComponent(artist)}&campaign=${encodeURIComponent(campaign)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    content.innerHTML = (data.insights || data.text || 'Sin observaciones adicionales.')
-      .replace(/\n/g, '<br>');
+
+    const data = await fetchApi({
+      action: 'ai_insights',
+      email: sessionCreds.email,
+      password: sessionCreds.password,
+      artist,
+      campaign,
+      save: '0' // Cambia a '1' si deseas guardar automáticamente en la pestaña Insights
+    });
+
+    if (data.authorized === false) {
+      sessionStorage.removeItem('cp_password');
+      sessionCreds.password = '';
+      content.innerHTML = `<span class="text-red-400">${escapeHtml(data.message || 'Sesión inválida.')}</span>`;
+      showLoginError(data.message || 'Vuelve a iniciar sesión.');
+      document.getElementById('login-overlay').classList.remove('hidden');
+      return;
+    }
+
+    if (data.success === false) {
+      content.innerHTML = `<span class="text-red-400">${escapeHtml(data.message || 'No fue posible generar el análisis.')}</span>`;
+      return;
+    }
+
+    const list = data.generatedInsights || [];
+    if (!list.length) {
+      content.innerHTML = data.insights || data.text
+        ? formatInsightText(data.insights || data.text)
+        : 'Sin observaciones adicionales.';
+      return;
+    }
+
+    content.innerHTML = list.map(item => `
+      <div class="border border-white/10 rounded-lg p-4 bg-white/[0.02]">
+        <div class="text-xs font-mono-num text-sky-300 uppercase tracking-wider mb-2">
+          ${escapeHtml(item.artist)} · ${escapeHtml(item.campaign)} (${escapeHtml(item.created_at)})
+        </div>
+        <div class="space-y-1">${formatInsightText(item.insight)}</div>
+      </div>
+    `).join('');
   } catch (err) {
+    console.error('Error Gemini:', err);
     content.innerHTML = `<span class="text-red-400">No fue posible generar el análisis en este momento.</span>`;
   } finally {
     btn.disabled = false;
@@ -867,15 +1139,16 @@ async function exportFullReportToPDF() {
     const artistSel = document.getElementById('filter-artist').value;
     const campSel = document.getElementById('filter-campaign').value;
 
-    const artistName = (artistSel !== 'ALL' ? artistSel : (rows[0]?.artist || 'ARTISTA')).toUpperCase();
-    const campaignName = (campSel !== 'ALL' ? campSel : (rows[0]?.campaign || 'CAMPAÑA')).toUpperCase();
+    const artistName = escapeHtml((artistSel !== 'ALL' ? artistSel : (rows[0]?.artist || 'ARTISTA')).toUpperCase());
+    const campaignName = escapeHtml((campSel !== 'ALL' ? campSel : (rows[0]?.campaign || 'CAMPAÑA')).toUpperCase());
+    const rawArtistFile = (artistSel !== 'ALL' ? artistSel : (rows[0]?.artist || 'ARTISTA')).toUpperCase();
+    const rawCampFile = (campSel !== 'ALL' ? campSel : (rows[0]?.campaign || 'CAMPAÑA')).toUpperCase();
 
     const now = new Date();
     const cutoffDate = now.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
     const monthYear = now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }).toUpperCase();
     const shortCutoff = now.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: '2-digit' });
 
-    // Agregación de métricas
     let totalViews = 0, totalLikes = 0, totalComments = 0, totalShares = 0;
     const platforms = {};
     const handles = new Set();
@@ -886,7 +1159,7 @@ async function exportFullReportToPDF() {
       totalComments += r.comments;
       totalShares += r.shares;
 
-      const handleMatch = r.url.match(/@([a-zA-Z0-9._]+)/);
+      const handleMatch = (r.url || '').match(/@([a-zA-Z0-9._]+)/);
       if (handleMatch) handles.add(handleMatch[1]);
 
       if (!platforms[r.platform]) {
@@ -912,7 +1185,7 @@ async function exportFullReportToPDF() {
     const commentsShare = totalInteractions > 0 ? ((totalComments / totalInteractions) * 100).toFixed(1) : '0.0';
 
     const platEntries = Object.entries(platforms).sort((a, b) => b[1].pubs - a[1].pubs);
-    const platSummaryText = platEntries.map(([k, v]) => `${v.pubs} ${k.toUpperCase()}`).join(' · ');
+    const platSummaryText = platEntries.map(([k, v]) => `${v.pubs} ${escapeHtml(k.toUpperCase())}`).join(' · ');
 
     const brandLogoHTML = logoDataUrl
       ? `<img src="${logoDataUrl}" style="height:30px; width:auto; object-fit:contain;" />`
@@ -1051,7 +1324,7 @@ async function exportFullReportToPDF() {
             const pct = totalPubs > 0 ? Math.max(2, Math.round((st.pubs / totalPubs) * 100)) : 0;
             return `
               <div style="display:flex; align-items:center; gap:16px; margin-bottom:10px;">
-                <div style="width:120px; font-size:14px; font-weight:600;">${plat}</div>
+                <div style="width:120px; font-size:14px; font-weight:600;">${escapeHtml(plat)}</div>
                 <div style="flex:1; background:#26292E; height:14px; border-radius:4px; overflow:hidden;">
                   <div style="width:${pct}%; background:#FFFFFF; height:100%;"></div>
                 </div>
@@ -1172,7 +1445,7 @@ async function exportFullReportToPDF() {
     `);
 
     // SLIDE 05: POR PLATAFORMA
-    const topPlat = platEntries[0]?.[0] || 'TikTok';
+    const topPlat = escapeHtml(platEntries[0]?.[0] || 'TikTok');
     slidesHTML.push(`
       <div class="pdf-slide">
         ${slideHeader('05', 'POR PLATAFORMA', `El resultado vino principalmente de ${topPlat}.`)}
@@ -1192,7 +1465,7 @@ async function exportFullReportToPDF() {
             <tbody>
               ${platEntries.map(([plat, st]) => `
                 <tr style="border-bottom:1px solid rgba(255,255,255,0.06); text-align:right; font-family:'DM Mono',monospace;">
-                  <td style="text-align:left; padding:10px 8px; font-family:'DM Sans',sans-serif; font-weight:600;">${plat}</td>
+                  <td style="text-align:left; padding:10px 8px; font-family:'DM Sans',sans-serif; font-weight:600;">${escapeHtml(plat)}</td>
                   <td style="padding:10px 8px;">${fmtInt(st.pubs)}</td>
                   <td style="padding:10px 8px;">${fmtInt(st.views)}</td>
                   <td style="padding:10px 8px;">${fmtInt(st.likes)}</td>
@@ -1352,7 +1625,7 @@ async function exportFullReportToPDF() {
             ${fmtInt(totalPubs)} ligas de las publicaciones de la campaña. Cada una abre el video o carrusel en su plataforma.
           </p>
           <div style="display:flex; gap:14px; margin-top:24px; flex-wrap:wrap;">
-            ${platEntries.map(([plat, st]) => `<span style="background:#26292E; border:1px solid rgba(255,255,255,0.14); padding:8px 16px; border-radius:6px; font-family:'DM Mono',monospace; font-size:13px;">${fmtInt(st.pubs)} ${plat.toUpperCase()}</span>`).join('')}
+            ${platEntries.map(([plat, st]) => `<span style="background:#26292E; border:1px solid rgba(255,255,255,0.14); padding:8px 16px; border-radius:6px; font-family:'DM Mono',monospace; font-size:13px;">${fmtInt(st.pubs)} ${escapeHtml(plat.toUpperCase())}</span>`).join('')}
           </div>
         </div>
         ${slideFooter(pageCounter++)}
@@ -1361,7 +1634,7 @@ async function exportFullReportToPDF() {
 
     // SLIDES PAGINADOS DE TESTIGOS (38 ligas por slide en 2 columnas de 19)
     const linksPerSlide = 38;
-    const allLinks = rows.map(r => r.url.replace(/^https?:\/\//, '').trim()).filter(Boolean);
+    const allLinks = rows.map(r => (r.url || '').replace(/^https?:\/\//i, '').trim()).filter(Boolean);
     const padLen = Math.max(3, String(allLinks.length).length);
 
     for (let i = 0; i < allLinks.length; i += linksPerSlide) {
@@ -1376,7 +1649,7 @@ async function exportFullReportToPDF() {
       const renderCol = (items, offset) => items.map((link, idx) => {
         const num = String(i + offset + idx + 1).padStart(padLen, '0');
         return `<div style="font-family:'DM Mono',monospace; font-size:11px; line-height:1.78; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#D1D5DB;">
-          <span style="color:#6E7177;">${num}.</span> ${link}
+          <span style="color:#6E7177;">${num}.</span> ${escapeHtml(link)}
         </div>`;
       }).join('');
 
@@ -1406,7 +1679,7 @@ async function exportFullReportToPDF() {
           <h2 style="font-family:'Space Grotesk',sans-serif; font-size:76px; font-weight:700; margin:0; letter-spacing:-0.03em;">GRACIAS</h2>
           <div style="margin-top:28px; border-left:2px solid #FFFFFF; padding-left:18px;">
             <div style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700;">Ari Yáñez</div>
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em; margin-top:2px;">CEO & FOUNDER TAURO</div>
+            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em; margin-top:2px;">CEO &amp; FOUNDER TAURO</div>
             <div style="font-family:'DM Mono',monospace; font-size:13px; color:#FFFFFF; margin-top:8px;">INFO@TAUROMKT.COM</div>
           </div>
         </div>
@@ -1421,7 +1694,7 @@ async function exportFullReportToPDF() {
 
     const opt = {
       margin: 0,
-      filename: `TAURO × ${artistName} · Reporte ${campaignName}.pdf`,
+      filename: `TAURO × ${rawArtistFile} · Reporte ${rawCampFile}.pdf`,
       image: { type: 'jpeg', quality: 0.96 },
       html2canvas: {
         scale: 2,
