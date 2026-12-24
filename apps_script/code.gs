@@ -8,7 +8,7 @@ const CONFIG = {
   BQ_DATASET: 'music_campaigns',
   SPREADSHEET_ID: '1yyri3E5ex6pk414kkal0yH--FqJSeQ8rQPynVOJYP8k', // Fallback if script is standalone
   USE_BIGQUERY_FOR_FACTS: true, // Automatically falls back to Hoja 1 / Streams if false
-  GEMINI_MODEL: 'gemini-2.5-flash',
+  GEMINI_MODEL: 'gemini-3.5-flash-lite',
   MAX_URLS_PER_CAMPAIGN_PROMPT: 5,
   MAX_CAMPAIGNS_WHEN_ALL: 3
 };
@@ -37,7 +37,14 @@ function doGet(e) {
     return jsonResponse_(handleApiRequest_(params));
   }
 
-  return HtmlService.createHtmlOutputFromFile('Index')
+  let htmlOutput;
+  try {
+    htmlOutput = HtmlService.createHtmlOutputFromFile('Index');
+  } catch (err) {
+    htmlOutput = HtmlService.createHtmlOutputFromFile('index');
+  }
+
+  return htmlOutput
     .setTitle('CampaignPulse | Music Label Intelligence')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -54,6 +61,8 @@ function doPost(e) {
     } catch (parseErr) {
       return jsonResponse_({
         authorized: false,
+        authError: false,
+        errorType: 'BAD_REQUEST',
         success: false,
         message: 'Invalid JSON request body.'
       });
@@ -61,6 +70,13 @@ function doPost(e) {
   }
 
   return jsonResponse_(handleApiRequest_(params));
+}
+
+/**
+ * Public RPC entry point for google.script.run when served inside Apps Script /exec
+ */
+function apiGateway(params) {
+  return handleApiRequest_(params && typeof params === 'object' ? params : {});
 }
 
 function handleApiRequest_(params) {
@@ -100,8 +116,9 @@ function handleApiRequest_(params) {
     return getDashboardPayload(email, password);
   } catch (err) {
     return {
-      authorized: false,
       success: false,
+      authError: false,
+      errorType: 'SERVER_ERROR',
       message: 'Server error: ' + (err && err.message ? err.message : String(err))
     };
   }
@@ -183,10 +200,10 @@ function getDashboardPayload(emailInput, passwordInput) {
     : '';
 
   if (!email) {
-    return { authorized: false, message: 'Please provide a valid email address.' };
+    return { authorized: false, authError: true, errorType: 'AUTH_ERROR', message: 'Please provide a valid email address.' };
   }
   if (!password) {
-    return { authorized: false, message: 'Please enter your password.' };
+    return { authorized: false, authError: true, errorType: 'AUTH_ERROR', message: 'Please enter your password.' };
   }
 
   const govRows = getSheetObjects('Governance');
@@ -196,6 +213,8 @@ function getDashboardPayload(emailInput, passwordInput) {
   if (!authCheck.authorized) {
     return {
       authorized: false,
+      authError: true,
+      errorType: 'AUTH_ERROR',
       message: authCheck.message
     };
   }
@@ -240,6 +259,8 @@ function getDashboardPayload(emailInput, passwordInput) {
   if (!isAdmin && allowedArtistsSet.size === 0) {
     return {
       authorized: false,
+      authError: true,
+      errorType: 'AUTH_ERROR',
       message: 'Access denied: No artists are assigned to your company in the Governance tab.'
     };
   }
@@ -304,11 +325,19 @@ function getDashboardPayload(emailInput, passwordInput) {
 // ON-DEMAND GEMINI INSIGHTS ENGINE (BigQuery + GSheet Synthesis)
 // ============================================================================
 
-/**
- * Triggered on demand when the user clicks "Insights IA".
- */
 function generateGeminiInsightsForUser(email, password, artistFilter, campaignFilter, saveToSheet) {
-  const baseData = getDashboardPayload(email, password);
+  let baseData;
+  try {
+    baseData = getDashboardPayload(email, password);
+  } catch (err) {
+    return {
+      success: false,
+      authError: false,
+      errorType: 'SERVER_ERROR',
+      message: 'Error loading campaign data: ' + (err && err.message ? err.message : String(err))
+    };
+  }
+
   if (!baseData.authorized) {
     return baseData;
   }
@@ -330,33 +359,61 @@ function generateGeminiInsightsForUser(email, password, artistFilter, campaignFi
     return {
       authorized: true,
       success: false,
+      errorType: 'NO_DATA',
       message: 'No RRSS or Spotify data found for the selected artist/campaign.'
     };
   }
 
   const cohorts = buildCampaignCohortsForAI_(filteredRrss, filteredStreams, baseData.insights || []);
   const generatedList = [];
+  const errors = [];
   const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 
   cohorts.slice(0, CONFIG.MAX_CAMPAIGNS_WHEN_ALL).forEach(cohort => {
-    const insightText = callGeminiForCampaign_(cohort);
-    const entry = {
-      artist: cohort.artist,
-      campaign: cohort.campaign,
-      created_at: todayStr,
-      insight: insightText
-    };
-    generatedList.push(entry);
+    try {
+      const insightText = callGeminiForCampaign_(cohort);
+      const entry = {
+        artist: cohort.artist,
+        campaign: cohort.campaign,
+        created_at: todayStr,
+        insight: insightText
+      };
+      generatedList.push(entry);
 
-    if (saveToSheet) {
-      saveInsightToSheet_(entry.artist, entry.campaign, entry.created_at, entry.insight);
+      if (saveToSheet) {
+        try {
+          saveInsightToSheet_(entry.artist, entry.campaign, entry.created_at, entry.insight);
+        } catch (saveErr) {
+          errors.push({
+            artist: cohort.artist,
+            campaign: cohort.campaign,
+            error: 'Could not save to Insights sheet: ' + (saveErr && saveErr.message ? saveErr.message : String(saveErr))
+          });
+        }
+      }
+    } catch (err) {
+      errors.push({
+        artist: cohort.artist,
+        campaign: cohort.campaign,
+        error: err && err.message ? err.message : String(err)
+      });
     }
   });
+
+  if (!generatedList.length) {
+    return {
+      authorized: true,
+      success: false,
+      errorType: 'GEMINI_ERROR',
+      message: errors.map(e => `${e.artist} · ${e.campaign}: ${e.error}`).join('\n') || 'Gemini did not return any insights.'
+    };
+  }
 
   return {
     authorized: true,
     success: true,
-    generatedInsights: generatedList
+    generatedInsights: generatedList,
+    warnings: errors
   };
 }
 
@@ -430,7 +487,7 @@ function buildCampaignCohortsForAI_(rrssRows, streamRows, sheetInsights) {
         viralityPct: pl.views > 0 ? ((pl.sharesSaves / pl.views) * 100).toFixed(2) : '0.00'
       }));
 
-    const sortedStreams = c.streams.sort((a, b) => a.date.localeCompare(b.date));
+    const sortedStreams = c.streams.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     const firstStream = sortedStreams.length ? sortedStreams[0] : null;
     const latestStream = sortedStreams.length ? sortedStreams[sortedStreams.length - 1] : null;
     const peakDaily = sortedStreams.reduce((max, s) => Math.max(max, Number(s.streams) || 0), 0);
@@ -489,67 +546,67 @@ function callGeminiForCampaign_(cohort) {
 
   const platformBlock = cohort.platformBreakdown.length
     ? cohort.platformBreakdown.map(pl =>
-        `- ${pl.platform}: ${pl.posts} post(s) | ${pl.views.toLocaleString()} views (${pl.viewSharePct}% share) | ER: ${pl.erPct}% | Save/Share Rate: ${pl.viralityPct}%`
+        `- ${pl.platform}: ${pl.posts} publicación(es) | ${pl.views.toLocaleString()} vistas (${pl.viewSharePct}% de participación) | ER: ${pl.erPct}% | Tasa de guardados/compartidos: ${pl.viralityPct}%`
       ).join('\n')
-    : 'No platform breakdown available.';
+    : 'No hay desglose por plataforma disponible.';
 
   const topUrlsBlock = cohort.topPosts.length
     ? cohort.topPosts.map((p, i) => {
         const er = p.views > 0 ? ((p.interactions / p.views) * 100).toFixed(2) + '%' : '0%';
-        return `${i + 1}. [${p.platformRaw}] ${p.url || '(no URL)'} — Views: ${p.views.toLocaleString()}, Likes: ${p.likes.toLocaleString()}, Comments: ${p.comments.toLocaleString()}, Shares/Saves: ${p.shares.toLocaleString()}, ER: ${er}`;
+        return `${i + 1}. [${p.platformRaw}] ${p.url || '(sin URL)'} — Vistas: ${p.views.toLocaleString()}, Likes: ${p.likes.toLocaleString()}, Comentarios: ${p.comments.toLocaleString()}, Compartidos/Guardados: ${p.shares.toLocaleString()}, ER: ${er}`;
       }).join('\n')
-    : 'No social post URLs logged yet.';
+    : 'Aún no hay URLs de publicaciones registradas.';
 
   const streamBlock = cohort.streamSummary
-    ? `Window: ${cohort.streamSummary.firstDate} to ${cohort.streamSummary.latestDate} | Latest Daily Streams: ${cohort.streamSummary.latestDailyStreams.toLocaleString()} | Peak Daily Streams: ${cohort.streamSummary.peakDailyStreams.toLocaleString()} | Accumulated Streams: ${cohort.streamSummary.accumulatedStreams.toLocaleString()}${cohort.streamSummary.dailyGrowthPct !== null ? ` | Daily Velocity Change: ${Number(cohort.streamSummary.dailyGrowthPct) >= 0 ? '+' : ''}${cohort.streamSummary.dailyGrowthPct}%` : ''}`
-    : 'No Spotify streaming rows logged yet.';
+    ? `Periodo: ${cohort.streamSummary.firstDate} a ${cohort.streamSummary.latestDate} | Últimos streams diarios: ${Number(cohort.streamSummary.latestDailyStreams || 0).toLocaleString()} | Pico diario de streams: ${Number(cohort.streamSummary.peakDailyStreams || 0).toLocaleString()} | Streams acumulados: ${Number(cohort.streamSummary.accumulatedStreams || 0).toLocaleString()}${cohort.streamSummary.dailyGrowthPct !== null ? ` | Variación de velocidad diaria: ${Number(cohort.streamSummary.dailyGrowthPct) >= 0 ? '+' : ''}${cohort.streamSummary.dailyGrowthPct}%` : ''}`
+    : 'Aún no hay registros de streaming en Spotify.';
 
   const currentSheetBlock = cohort.currentCampaignInsights.length
-    ? cohort.currentCampaignInsights.map(i => `[${i.created_at || 'No Date'}] ${i.insight}`).join('\n')
-    : 'None logged yet for this specific campaign.';
+    ? cohort.currentCampaignInsights.map(i => `[${i.created_at || 'Sin fecha'}] ${i.insight}`).join('\n')
+    : 'Aún no hay notas registradas para esta campaña específica.';
 
   const pastSheetBlock = cohort.pastArtistInsights.length
-    ? cohort.pastArtistInsights.map(i => `[${i.campaign || 'Past Campaign'} — ${i.created_at || 'No Date'}] ${i.insight}`).join('\n')
-    : 'None logged yet for other campaigns by this artist.';
+    ? cohort.pastArtistInsights.map(i => `[${i.campaign || 'Campaña anterior'} — ${i.created_at || 'Sin fecha'}] ${i.insight}`).join('\n')
+    : 'Aún no hay aprendizajes registrados de otras campañas de este artista.';
 
   const prompt = `
-You are a Senior Music Marketing, Audience Strategy & Streaming Intelligence Director advising a record label.
+Eres un Director Senior de Marketing Musical, Estrategia de Audiencias e Inteligencia de Streaming asesorando a un sello discográfico. Responde íntegramente en español profesional y ejecutivo.
 
-ARTIST: ${cohort.artist}
-CAMPAIGN / SONG: ${cohort.campaign}
+ARTISTA: ${cohort.artist}
+CAMPAÑA / CANCIÓN: ${cohort.campaign}
 
-=== 1. BIGQUERY RRSS PERFORMANCE ===
-- Unique Tracked Posts: ${cohort.totalUniquePosts}
-- Total Views: ${cohort.totalViews.toLocaleString()}
-- Total Interactions: ${cohort.totalInteractions.toLocaleString()}
-- Overall Engagement Rate: ${cohort.avgER}%
-- Overall Save/Share Virality Rate: ${cohort.saveShareRate}%
+=== 1. RENDIMIENTO EN REDES SOCIALES (RRSS) ===
+- Publicaciones únicas rastreadas: ${cohort.totalUniquePosts}
+- Vistas totales: ${cohort.totalViews.toLocaleString()}
+- Interacciones totales: ${cohort.totalInteractions.toLocaleString()}
+- Tasa de engagement general (ER): ${cohort.avgER}%
+- Tasa general de viralidad (guardados/compartidos): ${cohort.saveShareRate}%
 
-PLATFORM BREAKDOWN (BIGQUERY):
+DESGLOSE POR PLATAFORMA:
 ${platformBlock}
 
-TOP PERFORMING POST URLS:
+URLS DE PUBLICACIONES CON MEJOR RENDIMIENTO:
 ${topUrlsBlock}
 
-=== 2. BIGQUERY SPOTIFY STREAMING PERFORMANCE ===
+=== 2. RENDIMIENTO DE STREAMING EN SPOTIFY ===
 ${streamBlock}
 
-=== 3. GOOGLE SHEET HISTORICAL & MANUAL INSIGHTS ===
-Current Campaign Notes:
+=== 3. HISTORIAL DE INSIGHTS Y NOTAS DE CAMPAÑA ===
+Notas de la campaña actual:
 ${currentSheetBlock}
 
-Artist's Prior Campaigns Learnings:
+Aprendizajes de campañas anteriores del artista:
 ${pastSheetBlock}
 
-INSTRUCTIONS:
-1. Synthesize BOTH the quantitative performance data (RRSS platforms, virality rates, URLs, Spotify streams) AND the qualitative historical insights above. Do NOT repeat or copy-paste prior notes verbatim—use them as baseline context to validate trends, spot shifts, and generate NEW net-incremental insights. Do not mention internal data tools like "BigQuery" or "Google Sheets" in your response; refer naturally to RRSS performance, streaming data, and prior campaign learnings.
-2. Use URL Context to inspect any publicly accessible content from the URLs above (e.g., YouTube videos/Shorts). If a social platform blocks direct URL fetching, rely strictly on the metrics and historical context provided.
-3. Deliver a sharp, executive strategic playbook formatted strictly as 5 bullet points using "• **Title:**" syntax (no markdown "#" headings, no intro/outro text):
-  - **Insights:** Net-new findings from analyzing the RRSS and streams performance alongside prior campaign learnings (what is accelerating, plateauing, or diverging from past benchmarks).
-  - **Recommended Post Types & Creative Angles:** Specific content formats, hook structures, video lengths, and UGC vs. official asset mixes to prioritize based on platform ER and save/share signals.
-  - **Future Campaign Strategy & Rollout:** Tactical multi-phase campaign structure (pre-save/tease, creator seeding waves, cross-channel funnel from short-form video to Spotify conversion).
-  - **Audience Segmentation & Targeting:** High-intent audience personas, behavioral retargeting pools (e.g., high-save vs. passive-view cohorts), and platform-specific demographic/interest segments for future campaigns.
-  - **Additional Strategic Levers (KPIs & Testing):** Concrete A/B tests, release cadence adjustments, and target KPI benchmarks for the next campaign cycle.
+INSTRUCCIONES:
+1. Sintetiza TANTO los datos cuantitativos de rendimiento (plataformas RRSS, tasas de viralidad, URLs, streams en Spotify) COMO los insights cualitativos históricos anteriores. NO repitas ni copies literalmente las notas previas: úsalas como línea base para validar tendencias, detectar cambios y generar NUEVOS insights incrementales. No menciones herramientas internas como "BigQuery" o "Google Sheets" en tu respuesta; refiérete de forma natural al rendimiento en RRSS, los datos de streaming y los aprendizajes de campañas previas.
+2. Usa el contexto de URLs para analizar el contenido públicamente accesible de los enlaces proporcionados (por ejemplo, videos o Shorts de YouTube). Si una red social bloquea el acceso directo a la URL, apóyate estrictamente en las métricas y el contexto histórico provistos.
+3. Entrega un plan estratégico ejecutivo y accionable con formato estricto de 5 viñetas usando la sintaxis "• **Título:**" (sin encabezados markdown "#" y sin texto introductorio ni de cierre):
+  • **Hallazgos clave:** Descubrimientos nuevos al cruzar el rendimiento en RRSS y streams con los aprendizajes previos (qué está acelerando, estancándose o desviándose de benchmarks anteriores).
+  • **Tipos de publicación y ángulos creativos recomendados:** Formatos de contenido específicos, ganchos (hooks), duración de video y mezcla de UGC vs. contenido oficial a priorizar según el ER y las señales de guardados/compartidos por plataforma.
+  • **Estrategia y despliegue para futuras campañas:** Estructura táctica por fases (pre-save/tease, olas de seeding con creadores y embudo multicanal de video corto hacia conversión en Spotify).
+  • **Segmentación de audiencia y targeting:** Perfiles de audiencia de alta intención, pools de retargeting por comportamiento (por ejemplo, cohortes de altos guardados frente a vistas pasivas) y segmentos demográficos o de intereses específicos por plataforma para próximas campañas.
+  • **Palancas estratégicas adicionales (KPIs y pruebas):** Pruebas A/B concretas, ajustes de cadencia de publicación y metas de KPIs para el siguiente ciclo de campaña.
 `.trim();
 
   const payload = {
@@ -568,26 +625,42 @@ INSTRUCTIONS:
     }
   };
 
-  const options = {
-    method: 'post',
-    contentType: 'application/json',
-    headers: {
-      'x-goog-api-key': apiKey
-    },
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
+  const sendRequest_ = (reqPayload) => {
+    const options = {
+      method: 'post',
+      contentType: 'application/json',
+      headers: {
+        'x-goog-api-key': apiKey
+      },
+      payload: JSON.stringify(reqPayload),
+      muteHttpExceptions: true
+    };
+    const response = UrlFetchApp.fetch(endpoint, options);
+    const code = response.getResponseCode();
+    const raw = response.getContentText();
+    let parsed = {};
+    try {
+      parsed = JSON.parse(raw);
+    } catch (parseErr) {
+      throw new Error(`Gemini API Error (${code}): Non-JSON response: ${raw.slice(0, 200)}`);
+    }
+    return { statusCode: code, rawText: raw, body: parsed };
   };
 
-  const response = UrlFetchApp.fetch(endpoint, options);
-  const statusCode = response.getResponseCode();
-  const rawText = response.getContentText();
+  let res = sendRequest_(payload);
 
-  let body = {};
-  try {
-    body = JSON.parse(rawText);
-  } catch (parseErr) {
-    throw new Error(`Gemini API Error (${statusCode}): Non-JSON response: ${rawText.slice(0, 200)}`);
+  // Fallback cleanly without url_context tool if rejected by model configuration
+  if (
+    res.statusCode === 400 &&
+    /url_context|tool/i.test((res.body.error && res.body.error.message) || res.rawText)
+  ) {
+    res = sendRequest_({
+      contents: payload.contents,
+      generationConfig: payload.generationConfig
+    });
   }
+
+  const { statusCode, rawText, body } = res;
 
   if (statusCode !== 200) {
     const errMsg = (body.error && body.error.message) ? body.error.message : rawText;
@@ -598,7 +671,7 @@ INSTRUCTIONS:
   const parts = candidate && candidate.content && candidate.content.parts ? candidate.content.parts : [];
   const textOutput = parts.map(p => p.text || '').join('').trim();
 
-  return textOutput || 'No insight generated.';
+  return textOutput || 'No se generó ningún insight.';
 }
 
 function saveInsightToSheet_(artist, campaign, createdAt, insightText) {
@@ -809,5 +882,5 @@ function getFallbackSheetStreams(allowedArtistsLowerSet, isAdmin) {
     }
   });
 
-  return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+  return Array.from(map.values()).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
 }
