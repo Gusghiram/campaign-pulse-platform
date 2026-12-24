@@ -71,6 +71,203 @@ body {
 }
 
 /* ============================================================================
+   3D CIRCULAR COVERFLOW CAROUSELS (TOP VISTAS & TOP INTERACCIONES)
+   ============================================================================ */
+.c3d-stage {
+  position: relative;
+  height: 332px;
+  perspective: 1100px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 35%, rgba(37, 70, 122, 0.28) 0%, rgba(22, 23, 25, 0.92) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+}
+
+.c3d-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 176px;
+  aspect-ratio: 9 / 15.5;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #111214;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease, border-color 0.25s ease;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+.c3d-card.is-center {
+  border-color: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+}
+
+.c3d-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.c3d-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(17, 18, 20, 0.62) 0%,
+    rgba(17, 18, 20, 0.08) 45%,
+    rgba(17, 18, 20, 0.9) 100%
+  );
+  pointer-events: none;
+}
+
+.c3d-top,
+.c3d-bottom,
+.c3d-play {
+  position: relative;
+  z-index: 2;
+}
+
+.c3d-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.c3d-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.c3d-rank {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(17, 18, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.c3d-plat {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: #E5E7EB;
+  background: rgba(27, 38, 59, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.c3d-play {
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(17, 18, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.c3d-card.is-center:hover .c3d-play {
+  transform: scale(1.1);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.c3d-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.c3d-handle {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c3d-metric {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #E5E7EB;
+}
+
+.c3d-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(19, 20, 22, 0.84);
+  color: #FFFFFF;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.c3d-arrow:hover {
+  background: #1B263B;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.c3d-arrow.prev { left: 10px; }
+.c3d-arrow.next { right: 10px; }
+
+.c3d-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.c3d-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.c3d-dot.is-active {
+  width: 20px;
+  background: #FFFFFF;
+}
+
+/* ============================================================================
    OFFSCREEN 16:9 PRESENTATION DECK STAGING (1280px x 720px per slide)
    ============================================================================ */
 #pdf-deck-staging {
@@ -115,11 +312,267 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
 }
+
+/* === Witness Mini-Player (TAURO Dark) === */
+#witness-mini-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 11, 13, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+#witness-mini-backdrop.is-open {
+  display: flex;
+  animation: wmpFadeIn 0.16s ease-out;
+}
+
+@keyframes wmpFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wmpPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wmp-window {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 94vw);
+  max-height: 88vh;
+  background: #1E2024;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  animation: wmpPopIn 0.18s ease-out;
+}
+
+.wmp-window.wmp-vertical {
+  width: min(400px, 94vw);
+  height: min(740px, 86vh);
+}
+
+.wmp-window.wmp-video {
+  width: min(860px, 94vw);
+  height: auto;
+}
+
+.wmp-window.wmp-spotify {
+  width: min(480px, 94vw);
+  height: auto;
+}
+
+.wmp-window.wmp-default {
+  width: min(560px, 94vw);
+  height: min(680px, 82vh);
+}
+
+.wmp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #1B263B;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.wmp-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wmp-title {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #F3F4F6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wmp-subtitle {
+  margin: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: #9CA3AF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wmp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wmp-external {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #E5E7EB;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.wmp-external:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.wmp-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F3F4F6;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.wmp-close:hover {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.wmp-body {
+  position: relative;
+  flex: 1;
+  min-height: 152px;
+  background: #161719;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.wmp-window.wmp-video .wmp-body {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.wmp-window.wmp-spotify .wmp-body {
+  flex: none;
+  height: 352px;
+}
+
+.wmp-window.wmp-spotify-compact .wmp-body {
+  flex: none;
+  height: 152px;
+}
+
+.wmp-body iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #161719;
+}
+
+.wmp-body video,
+.wmp-body img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+}
+
+.wmp-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: #9CA3AF;
+  background: #161719;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wmp-fallback {
+  padding: 28px 24px;
+  text-align: center;
+  max-width: 380px;
+  font-family: 'DM Sans', sans-serif;
+  color: #D1D5DB;
+}
+
+.wmp-fallback p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9FA1A5;
+}
+
+.wmp-fallback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #1B263B;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.wmp-fallback-btn:hover {
+  background: #24334E;
+}
+
+.wmp-footer {
+  padding: 8px 14px;
+  background: #161719;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: #6B7280;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+@media print {
+  #witness-mini-backdrop {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body class="antialiased selection:bg-white selection:text-black">
 
-  <!-- LOGIN OVERLAY (Visible immediately until authenticated) -->
+  <!-- LOGIN OVERLAY -->
   <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: radial-gradient(circle at 80% 15%, #1B263B 0%, #161719 60%);">
     <div class="w-full max-w-md card-surface rounded-2xl p-8 shadow-2xl border border-white/15">
       <div class="flex flex-col items-center text-center mb-7">
@@ -130,7 +583,7 @@ body {
         <p class="text-xs text-[#9FA1A5] mt-1">Ingresa con tu correo y contraseña registrados en Governance.</p>
       </div>
 
-      <form id="login-form" class="space-y-4">
+      <form id="login-form" action="javascript:void(0);" onsubmit="return handleLoginSubmit(event);" novalidate class="space-y-4">
         <div>
           <label for="login-email" class="block text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5] mb-1.5">Correo electrónico</label>
           <input id="login-email" type="email" required autocomplete="username" placeholder="nombre@sello.com"
@@ -164,65 +617,81 @@ body {
     </div>
   </div>
 
-  <!-- TOP HEADER & FILTERS -->
+<!-- TOP HEADER & FILTERS -->
   <header style="background-color: var(--bg-hero);" class="border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <img id="tauro-header-logo" src="TAURO_logo_VERSIONES_H2%20(1).png" alt="TAURO" class="h-8 sm:h-9 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('tauro-logo-fallback').classList.remove('hidden');">
-          <div id="tauro-logo-fallback" class="hidden font-display font-bold tracking-[0.22em] text-xl">TAURO</div>
-          <div class="h-6 w-px bg-white/15"></div>
-          <div>
-            <div class="text-[11px] font-mono-num uppercase tracking-[0.18em] text-[#9FA1A5]">Campaign Pulse · Analytics</div>
-            <h1 id="hero-campaign-title" class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">Inicia sesión para cargar campañas</h1>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="tauro-header-logo" src="TAURO_logo_VERSIONES_H2%20(1).png" alt="TAURO" class="h-7 sm:h-8 w-auto object-contain shrink-0" onerror="this.style.display='none'; document.getElementById('tauro-logo-fallback').classList.remove('hidden');">
+          <div id="tauro-logo-fallback" class="hidden font-display font-bold tracking-[0.22em] text-xl shrink-0">TAURO</div>
+          <div class="h-6 w-px bg-white/15 shrink-0"></div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-mono-num uppercase tracking-[0.18em] text-[#9FA1A5] truncate">Campaign Pulse · Analytics</div>
+            <h1 id="hero-campaign-title" class="font-display text-base sm:text-lg font-bold tracking-tight text-white truncate">Inicia sesión para cargar campañas</h1>
           </div>
         </div>
 
-        <!-- Global Controls -->
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0 sm:pt-0.5">
+          <button id="btn-ai-insights" type="button" onclick="generateAIInsights()" class="inline-flex items-center gap-1.5 bg-[#1B263B] hover:bg-[#25467A] border border-white/20 text-white text-[11px] font-medium px-2.5 h-[28px] rounded-md transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="sparkles" class="w-3 h-3 text-sky-300 shrink-0"></i>
+            <span>Insights IA</span>
+          </button>
+
+          <button id="btn-export-pdf" type="button" onclick="exportFullReportToPDF()" class="inline-flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black text-[11px] font-semibold px-2.5 h-[28px] rounded-md transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="file-down" class="w-3 h-3 shrink-0"></i>
+            <span>Descargar PDF</span>
+          </button>
+
+          <button id="btn-logout" type="button" onclick="logout()" title="Cerrar sesión" class="inline-flex items-center gap-1 bg-[#161719] hover:bg-white/10 border border-white/15 text-[#9FA1A5] hover:text-white text-[11px] font-medium px-2.5 h-[28px] rounded-md transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="log-out" class="w-3 h-3 shrink-0"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-white/[0.06] flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+        <div class="flex flex-wrap items-end gap-2.5">
           <div class="flex flex-col">
             <label for="filter-artist" class="text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5] mb-1">Artista</label>
-            <select id="filter-artist" class="bg-[#161719] border border-white/15 text-white text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-white/40 min-w-[150px]">
-              <option value="ALL">Todos los artistas</option>
-            </select>
+            <div class="relative">
+              <select id="filter-artist" class="appearance-none bg-[#161719] border border-white/15 text-white text-xs rounded-lg pl-3 pr-9 h-[36px] focus:outline-none focus:border-white/40 min-w-[155px] max-w-[195px] cursor-pointer">
+                <option value="ALL">Todos los artistas</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9FA1A5]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
           </div>
 
           <div class="flex flex-col">
             <label for="filter-campaign" class="text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5] mb-1">Campaña / Track</label>
-            <select id="filter-campaign" class="bg-[#161719] border border-white/15 text-white text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-white/40 min-w-[180px]">
-              <option value="ALL">Todas las campañas</option>
-            </select>
+            <div class="relative">
+              <select id="filter-campaign" class="appearance-none bg-[#161719] border border-white/15 text-white text-xs rounded-lg pl-3 pr-9 h-[36px] focus:outline-none focus:border-white/40 min-w-[175px] max-w-[225px] cursor-pointer">
+                <option value="ALL">Todas las campañas</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9FA1A5]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
           </div>
 
           <div class="flex flex-col">
             <label for="filter-platform" class="text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5] mb-1">Plataforma</label>
-            <select id="filter-platform" class="bg-[#161719] border border-white/15 text-white text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-white/40 min-w-[130px]">
-              <option value="ALL">Todas</option>
-            </select>
-          </div>
-
-          <div class="flex items-end gap-2 pt-4">
-            <button id="btn-ai-insights" onclick="generateAIInsights()" class="inline-flex items-center gap-2 bg-[#1B263B] hover:bg-[#25467A] border border-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
-              <span>Insights IA</span>
-            </button>
-
-            <button id="btn-export-pdf" onclick="exportFullReportToPDF()" class="inline-flex items-center gap-2 bg-white hover:bg-neutral-200 text-black text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
-              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-              <span>Descargar PDF</span>
-            </button>
-
-            <button id="btn-logout" onclick="logout()" title="Cerrar sesión" class="inline-flex items-center gap-1.5 bg-[#161719] hover:bg-white/10 border border-white/15 text-[#9FA1A5] hover:text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer">
-              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">Salir</span>
-            </button>
+            <div class="relative">
+              <select id="filter-platform" class="appearance-none bg-[#161719] border border-white/15 text-white text-xs rounded-lg pl-3 pr-9 h-[36px] focus:outline-none focus:border-white/40 min-w-[120px] max-w-[160px] cursor-pointer">
+                <option value="ALL">Todas</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9FA1A5]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9FA1A5] font-mono-num">
-        <div id="status-cutoff">Corte: esperando autenticación...</div>
-        <div id="status-record-count">0 registros activos</div>
+        <div class="flex flex-wrap items-center md:flex-col md:items-end gap-x-4 gap-y-0.5 text-xs text-[#9FA1A5] font-mono-num md:pb-1">
+          <div id="status-cutoff">Corte: esperando autenticación...</div>
+          <div id="status-record-count">0 registros activos</div>
+        </div>
       </div>
     </div>
   </header>
@@ -236,10 +705,11 @@ body {
           <a href="#sec-dashboard" class="px-2.5 py-1 rounded hover:bg-white/10 text-[#9FA1A5] hover:text-white whitespace-nowrap">02 Gráficas</a>
           <a href="#sec-plataformas" class="px-2.5 py-1 rounded hover:bg-white/10 text-[#9FA1A5] hover:text-white whitespace-nowrap">03 Plataformas</a>
           <a href="#sec-spotify" class="px-2.5 py-1 rounded hover:bg-white/10 text-[#9FA1A5] hover:text-white whitespace-nowrap">04 Spotify</a>
-          <a href="#sec-testigos" onclick="scrollToWitnesses(event)" class="px-2.5 py-1 rounded hover:bg-white/10 text-[#9FA1A5] hover:text-white whitespace-nowrap">05 Testigos</a>
+          <a href="#sec-destacados" class="px-2.5 py-1 rounded hover:bg-white/10 text-[#9FA1A5] hover:text-white whitespace-nowrap">05 Top 5</a>
+          <a href="#sec-testigos" onclick="scrollToWitnesses(event)" class="px-2.5 py-1 rounded hover:bg-white/10 text-[#9FA1A5] hover:text-white whitespace-nowrap">06 Testigos</a>
         </nav>
 
-        <button id="toggle-kpis-mobile" onclick="toggleMobileKPIs()" class="sm:hidden text-[11px] font-mono-num text-[#9FA1A5] border border-white/15 px-2.5 py-1 rounded">
+        <button id="toggle-kpis-mobile" type="button" onclick="toggleMobileKPIs()" class="sm:hidden text-[11px] font-mono-num text-[#9FA1A5] border border-white/15 px-2.5 py-1 rounded">
           KPIs ▾
         </button>
       </div>
@@ -249,7 +719,7 @@ body {
         <div class="card-navy rounded-lg p-3">
           <div class="text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5]">Vistas Totales</div>
           <div id="kpi-views" class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">0</div>
-          <div id="kpi-avg-views" class="text-[11px] font-mono-num text-[#9FA1A5]">≈0 / pub</div>
+          <div id="kpi-avg-views" class="text-[11px] font-mono-num text-[#9FA1A5]">≈0 / posts</div>
         </div>
         <div class="card-surface rounded-lg p-3">
           <div class="text-[10px] font-mono-num uppercase tracking-wider text-[#9FA1A5]">Interacciones</div>
@@ -290,7 +760,7 @@ body {
           <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
           <h2 class="font-display font-bold text-base tracking-wide uppercase">Análisis Ejecutivo · Gemini IA</h2>
         </div>
-        <button onclick="document.getElementById('ai-insights-panel').classList.add('hidden')" class="text-xs text-[#9FA1A5] hover:text-white cursor-pointer">Cerrar ✕</button>
+        <button type="button" onclick="document.getElementById('ai-insights-panel').classList.add('hidden')" class="text-xs text-[#9FA1A5] hover:text-white cursor-pointer">Cerrar ✕</button>
       </div>
       <div id="ai-insights-content" class="text-sm text-neutral-200 leading-relaxed space-y-3"></div>
     </section>
@@ -406,11 +876,58 @@ body {
       </div>
     </section>
 
-    <!-- 05. TESTIGOS SOPORTE EN LINK -->
+    <!-- 05. CONTENIDOS DESTACADOS (SIDE-BY-SIDE 3D COVERFLOW CAROUSELS) -->
+    <section id="sec-destacados" class="space-y-4">
+      <div>
+        <span class="text-xs font-mono-num text-[#9FA1A5] tracking-widest">05 · CONTENIDOS DESTACADOS</span>
+        <h2 class="font-display text-2xl font-bold mt-1">Top Vistas y Top Interacciones</h2>
+        <p class="text-xs text-[#9FA1A5] mt-1">Navega por el carrusel 3D o haz clic en el post frontal para abrir el mini reproductor.</p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Left: Top 5 Views -->
+        <div class="card-surface rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-bold text-white">Top 5 · Más vistas</h3>
+              <p id="c3d-viewed-caption" class="text-[11px] font-mono-num text-[#9FA1A5]">—</p>
+            </div>
+            <span class="text-[10px] font-mono-num uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-[#E5E7EB]">Vistas</span>
+          </div>
+
+          <div class="c3d-stage" id="c3d-viewed-stage">
+            <button type="button" class="c3d-arrow prev" aria-label="Anterior Top Vistas" onclick="stepC3D('viewed', -1)">‹</button>
+            <div id="c3d-viewed-cards" class="w-full h-full"></div>
+            <button type="button" class="c3d-arrow next" aria-label="Siguiente Top Vistas" onclick="stepC3D('viewed', 1)">›</button>
+          </div>
+          <div id="c3d-viewed-dots" class="c3d-dots"></div>
+        </div>
+
+        <!-- Right: Top 5 Interactions -->
+        <div class="card-surface rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-bold text-white">Top 5 · Más interacciones</h3>
+              <p id="c3d-reacted-caption" class="text-[11px] font-mono-num text-[#9FA1A5]">—</p>
+            </div>
+            <span class="text-[10px] font-mono-num uppercase tracking-wider px-2 py-0.5 rounded bg-[#1B263B] text-sky-200 border border-white/15">Interacciones</span>
+          </div>
+
+          <div class="c3d-stage" id="c3d-reacted-stage">
+            <button type="button" class="c3d-arrow prev" aria-label="Anterior Top Interacciones" onclick="stepC3D('reacted', -1)">‹</button>
+            <div id="c3d-reacted-cards" class="w-full h-full"></div>
+            <button type="button" class="c3d-arrow next" aria-label="Siguiente Top Interacciones" onclick="stepC3D('reacted', 1)">›</button>
+          </div>
+          <div id="c3d-reacted-dots" class="c3d-dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. TESTIGOS SOPORTE EN LINK -->
     <section id="sec-testigos" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-xs font-mono-num text-[#9FA1A5] tracking-widest">05 · AUDITORÍA Y SOPORTE</span>
+          <span class="text-xs font-mono-num text-[#9FA1A5] tracking-widest">06 · AUDITORÍA Y SOPORTE</span>
           <h2 class="font-display text-2xl font-bold mt-1">Testigos soporte en link</h2>
         </div>
 
@@ -450,18 +967,45 @@ body {
 
 <script>
 // ============================================================================
-// CONFIGURACIÓN Y ESTADO GLOBAL
+// CONFIGURACIÓN, HELPERS SEGUROS Y ESTADO GLOBAL
 // ============================================================================
-const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbzjMmQBSGyZzqiRtyEHpAyIw0rKyAjabytXerhEZIfBsMUVzySP_GyeLV5tq-x3nt1j/exec;
+const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxjFYJAwVmd7YbDYooBX7FzEFoMeoMLhbzTG6E7D9lc_vzhmqu6IaQA_s9UL8MzW8dX/exec';
+
+const safeStorage = {
+  get(key) {
+    try { return window.sessionStorage.getItem(key) || ''; } catch (e) { return ''; }
+  },
+  set(key, val) {
+    try { window.sessionStorage.setItem(key, val); } catch (e) {}
+  },
+  remove(key) {
+    try { window.sessionStorage.removeItem(key); } catch (e) {}
+  }
+};
+
+function safeCreateIcons() {
+  try {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  } catch (e) {}
+}
 
 let sessionCreds = {
-  email: sessionStorage.getItem('cp_email') || '',
-  password: sessionStorage.getItem('cp_password') || ''
+  email: safeStorage.get('cp_email'),
+  password: safeStorage.get('cp_password')
 };
 
 let rawPostsData = [];
 let rawSpotifyData = [];
 let charts = {};
+let loginInFlight = false;
+
+const c3dState = {
+  viewed: { items: [], active: 0 },
+  reacted: { items: [], active: 0 }
+};
+const oembedCache = new Map();
 
 const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
 const fmtCompact = (n) => {
@@ -492,22 +1036,131 @@ function formatInsightText(text) {
     .replace(/\n/g, '<br>');
 }
 
+function extractHandle(url, fallback) {
+  const m = String(url || '').match(/@([a-zA-Z0-9._]+)/);
+  if (m) return '@' + m[1];
+  return fallback || 'Publicación';
+}
+
+function buildBrandedCoverDataUrl(platform, handle, metricText) {
+  const plat = (platform || 'Social').toUpperCase();
+  let accent = '#38BDF8';
+  let bg2 = '#1B263B';
+  if (plat.includes('TIKTOK')) { accent = '#22D3EE'; bg2 = '#1E1B4B'; }
+  else if (plat.includes('INSTAGRAM')) { accent = '#F472B6'; bg2 = '#3B1835'; }
+  else if (plat.includes('YOUTUBE')) { accent = '#F87171'; bg2 = '#3B161A'; }
+  else if (plat.includes('SPOTIFY')) { accent = '#22C55E'; bg2 = '#133322'; }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="620" viewBox="0 0 360 620">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg2}"/>
+        <stop offset="55%" stop-color="#1E2024"/>
+        <stop offset="100%" stop-color="#111214"/>
+      </linearGradient>
+    </defs>
+    <rect width="360" height="620" fill="url(#g)"/>
+    <circle cx="180" cy="250" r="112" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="2"/>
+    <circle cx="180" cy="250" r="76" fill="${accent}" fill-opacity="0.12"/>
+    <text x="180" y="135" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="14" letter-spacing="4">${escapeHtml(plat)}</text>
+    <text x="180" y="258" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="700">${escapeHtml(String(handle || 'TAURO').slice(0, 20))}</text>
+    <text x="180" y="345" text-anchor="middle" fill="#D1D5DB" font-family="monospace" font-size="15">${escapeHtml(metricText || '')}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function getDirectThumbnail(row, metricText) {
+  const explicit = safeUrl(row.thumbnail);
+  if (explicit) return explicit;
+
+  const url = safeUrl(row.url);
+  if (url) {
+    const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,20})/);
+    if (ytMatch) return `https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg`;
+  }
+
+  return buildBrandedCoverDataUrl(row.platform, extractHandle(row.url, row.artist), metricText);
+}
+
+async function hydrateOEmbedThumbnails(items, key) {
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (safeUrl(item.thumbnail)) continue;
+    const url = safeUrl(item.url);
+    if (!url || !/open\.spotify\.com/i.test(url)) continue;
+
+    let cover = oembedCache.get(url);
+    if (!cover) {
+      try {
+        const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.thumbnail_url) {
+            cover = data.thumbnail_url;
+            oembedCache.set(url, cover);
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (cover && c3dState[key].items[i] && c3dState[key].items[i].url === url) {
+      c3dState[key].items[i].thumbnail = cover;
+      const img = document.querySelector(`#c3d-${key}-cards .c3d-card[data-idx="${i}"] img`);
+      if (img) img.src = cover;
+    }
+  }
+}
+
 // ============================================================================
-// TRANSPORTE API (POST text/plain evita CORS OPTIONS preflight en Apps Script)
+// TRANSPORTE API
 // ============================================================================
 async function fetchApi(payload) {
-  const res = await fetch(APPS_SCRIPT_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    redirect: 'follow',
-    body: JSON.stringify({ api: '1', ...payload })
-  });
+  const bodyPayload = { api: '1', ...payload };
 
-  const text = await res.text();
+  if (window.google && window.google.script && window.google.script.run) {
+    try {
+      const rpcRes = await new Promise((resolve, reject) => {
+        window.google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)
+          .apiGateway(bodyPayload);
+      });
+      if (rpcRes && typeof rpcRes === 'object') {
+        return rpcRes;
+      }
+    } catch (rpcErr) {
+      console.warn('google.script.run falló, intentando fetch():', rpcErr);
+    }
+  }
+
+  let postError = null;
   try {
-    return JSON.parse(text);
+    const res = await fetch(APPS_SCRIPT_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      body: JSON.stringify(bodyPayload)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      postError = new Error('POST devolvió HTML en lugar de JSON. Revisa que el Web App esté desplegado en "New version" como "Anyone".');
+    }
   } catch (err) {
-    throw new Error('La API no devolvió JSON válido (revisa despliegue Web App y permisos "Anyone").');
+    postError = err;
+  }
+
+  try {
+    const qs = new URLSearchParams(bodyPayload);
+    const res = await fetch(`${APPS_SCRIPT_API_URL}?${qs.toString()}`, {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    const text = await res.text();
+    return JSON.parse(text);
+  } catch (getErr) {
+    throw postError || getErr;
   }
 }
 
@@ -515,38 +1168,43 @@ async function fetchApi(payload) {
 // INICIALIZACIÓN, LOGIN Y SESIÓN
 // ============================================================================
 document.addEventListener('DOMContentLoaded', async () => {
-  lucide.createIcons();
+  safeCreateIcons();
   bindFilterEvents();
 
-  const loginForm = document.getElementById('login-form');
-  loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('login-email').value.trim().toLowerCase();
-    const password = document.getElementById('login-password').value;
-    await attemptLogin(email, password);
-  });
-
   if (sessionCreds.email) {
-    document.getElementById('login-email').value = sessionCreds.email;
+    const emailEl = document.getElementById('login-email');
+    if (emailEl) emailEl.value = sessionCreds.email;
   }
 
-  // Auto-resume only if both email and password exist in current tab session
   if (sessionCreds.email && sessionCreds.password) {
     await attemptLogin(sessionCreds.email, sessionCreds.password);
   }
 });
 
+function handleLoginSubmit(e) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  if (loginInFlight) return false;
+
+  const email = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
+  const password = document.getElementById('login-password')?.value || '';
+  attemptLogin(email, password);
+  return false;
+}
+
 function togglePasswordVisibility() {
   const input = document.getElementById('login-password');
   const icon = document.getElementById('pwd-eye-icon');
+  if (!input) return;
   const isHidden = input.type === 'password';
   input.type = isHidden ? 'text' : 'password';
-  icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
-  lucide.createIcons();
+  if (icon) icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+  safeCreateIcons();
 }
 
 function showLoginError(message) {
   const errBox = document.getElementById('login-error');
+  if (!errBox) return;
   if (!message) {
     errBox.classList.add('hidden');
     errBox.textContent = '';
@@ -559,8 +1217,8 @@ function showLoginError(message) {
 function setLoginLoading(loading) {
   const btn = document.getElementById('login-submit');
   const label = document.getElementById('login-submit-label');
-  btn.disabled = loading;
-  label.textContent = loading ? 'Verificando acceso...' : 'Iniciar sesión';
+  if (btn) btn.disabled = loading;
+  if (label) label.textContent = loading ? 'Verificando acceso...' : 'Iniciar sesión';
 }
 
 async function attemptLogin(email, password) {
@@ -570,6 +1228,7 @@ async function attemptLogin(email, password) {
     return;
   }
 
+  loginInFlight = true;
   setLoginLoading(true);
   try {
     const json = await fetchApi({
@@ -578,8 +1237,8 @@ async function attemptLogin(email, password) {
       password
     });
 
-    if (!json || json.authorized === false) {
-      sessionStorage.removeItem('cp_password');
+    if (!json || json.authorized !== true) {
+      safeStorage.remove('cp_password');
       sessionCreds.password = '';
       showLoginError((json && json.message) || 'Acceso denegado. Verifica tus credenciales.');
       document.getElementById('login-overlay').classList.remove('hidden');
@@ -587,40 +1246,45 @@ async function attemptLogin(email, password) {
     }
 
     sessionCreds = { email, password };
-    sessionStorage.setItem('cp_email', email);
-    sessionStorage.setItem('cp_password', password);
+    safeStorage.set('cp_email', email);
+    safeStorage.set('cp_password', password);
 
-    const rrssRows = json.posts || json.rrss || json.data || [];
+    const rrssSource = json.posts || json.rrss || json.data;
+    const rrssRows = Array.isArray(rrssSource) ? rrssSource : [];
     const latestOnly = rrssRows.some(r => typeof r.is_latest_snapshot === 'boolean')
       ? rrssRows.filter(r => r.is_latest_snapshot === true)
       : rrssRows;
 
+    const spotifySource = json.spotify || json.streams;
     rawPostsData = normalizePosts(latestOnly);
-    rawSpotifyData = Array.isArray(json.spotify || json.streams) ? (json.spotify || json.streams) : [];
+    rawSpotifyData = Array.isArray(spotifySource) ? spotifySource : [];
 
     populateFilterDropdowns();
     applyURLQueryParams();
     renderDashboard();
 
+    if (rrssRows.length > 0 && latestOnly.length === 0) {
+      document.getElementById('status-cutoff').textContent =
+        'Aviso: BigQuery devolvió filas pero ninguna tiene is_latest_snapshot = true.';
+    }
+
     document.getElementById('login-overlay').classList.add('hidden');
     document.getElementById('login-password').value = '';
-    lucide.createIcons();
+    safeCreateIcons();
   } catch (err) {
-    console.error('Error cargando API:', err);
-    showLoginError(
-      err && err.message && err.message.includes('JSON')
-        ? err.message
-        : 'Error de conexión con la API. Verifica que el Web App esté desplegado como "Anyone" y en una Nueva Versión.'
-    );
+    console.error('Error en login/API:', err);
+    showLoginError('Error: ' + (err && err.message ? err.message : String(err)));
+    document.getElementById('login-overlay').classList.remove('hidden');
     document.getElementById('hero-campaign-title').textContent = 'Error de conexión con API';
   } finally {
+    loginInFlight = false;
     setLoginLoading(false);
   }
 }
 
 function logout() {
-  sessionStorage.removeItem('cp_email');
-  sessionStorage.removeItem('cp_password');
+  safeStorage.remove('cp_email');
+  safeStorage.remove('cp_password');
   sessionCreds = { email: '', password: '' };
   rawPostsData = [];
   rawSpotifyData = [];
@@ -637,6 +1301,14 @@ function logout() {
   document.getElementById('hero-campaign-title').textContent = 'Inicia sesión para cargar campañas';
   document.getElementById('status-cutoff').textContent = 'Corte: esperando autenticación...';
   document.getElementById('status-record-count').textContent = '0 registros activos';
+  document.getElementById('platform-table-body').innerHTML =
+    `<tr><td colspan="8" class="py-6 text-center text-[#6E7177]">Inicia sesión para ver datos</td></tr>`;
+  document.getElementById('witness-table-body').innerHTML =
+    `<tr><td colspan="8" class="py-8 text-center text-[#6E7177]">Inicia sesión para ver testigos</td></tr>`;
+  document.getElementById('c3d-viewed-cards').innerHTML = '';
+  document.getElementById('c3d-reacted-cards').innerHTML = '';
+  document.getElementById('c3d-viewed-dots').innerHTML = '';
+  document.getElementById('c3d-reacted-dots').innerHTML = '';
   showLoginError('');
   document.getElementById('login-overlay').classList.remove('hidden');
 }
@@ -670,6 +1342,7 @@ function normalizePosts(rows) {
     campaign: (r.campaign || r.campana || r.track || r.cancion || 'Campaña').toString().trim(),
     platform: (r.platform || r.plataforma || r.red || 'TikTok').toString().trim(),
     url: (r.url || r.link || r.liga || '').toString().trim(),
+    thumbnail: (r.thumbnail || r.thumb || r.thumbnail_url || r.cover || r.cover_url || r.imagen || '').toString().trim(),
     views: Number(r.views ?? r.vistas ?? r.plays ?? 0) || 0,
     likes: Number(r.likes ?? r.me_gusta ?? 0) || 0,
     comments: Number(r.comments ?? r.comentarios ?? 0) || 0,
@@ -781,7 +1454,7 @@ function renderDashboard() {
   const commentsShare = interactions > 0 ? ((comments / interactions) * 100).toFixed(1) : '0.0';
 
   document.getElementById('kpi-views').textContent = fmtCompact(views);
-  document.getElementById('kpi-avg-views').textContent = `≈${fmtCompact(avgViews)} / pub`;
+  document.getElementById('kpi-avg-views').textContent = `≈${fmtCompact(avgViews)} / posts`;
   document.getElementById('kpi-interactions').textContent = fmtCompact(interactions);
   document.getElementById('kpi-er-views').textContent = `${erViews}% de vistas`;
   document.getElementById('kpi-likes').textContent = fmtCompact(likes);
@@ -801,10 +1474,173 @@ function renderDashboard() {
   renderCharts(views, likes, shares, comments, interactions, platMap);
   renderPlatformTable(platMap, rows.length, views, likes, comments, shares, interactions);
   renderSpotifyChart();
+  render3DCarousels(rows);
   renderWitnessTable(rows);
 }
 
+// ============================================================================
+// 3D CIRCULAR COVERFLOW CAROUSELS
+// ============================================================================
+function render3DCarousels(rows) {
+  const topViewed = [...rows].sort((a, b) => b.views - a.views).slice(0, 5);
+  const topReacted = [...rows]
+    .map(r => ({ ...r, totalReact: r.likes + r.comments + r.shares }))
+    .sort((a, b) => b.totalReact - a.totalReact)
+    .slice(0, 5);
+
+  c3dState.viewed = { items: topViewed, active: 0 };
+  c3dState.reacted = { items: topReacted, active: 0 };
+
+  build3DDeck('viewed');
+  build3DDeck('reacted');
+
+  hydrateOEmbedThumbnails(topViewed, 'viewed');
+  hydrateOEmbedThumbnails(topReacted, 'reacted');
+}
+
+function stepC3D(key, delta) {
+  const st = c3dState[key];
+  if (!st || !st.items.length) return;
+  st.active = (st.active + delta + st.items.length) % st.items.length;
+  update3DPositions(key);
+}
+
+function goC3D(key, idx) {
+  const st = c3dState[key];
+  if (!st || !st.items.length) return;
+  st.active = idx;
+  update3DPositions(key);
+}
+
+function build3DDeck(key) {
+  const container = document.getElementById(`c3d-${key}-cards`);
+  const dotsEl = document.getElementById(`c3d-${key}-dots`);
+  const st = c3dState[key];
+  if (!container || !dotsEl) return;
+
+  if (!st.items.length) {
+    container.innerHTML = `<div class="h-full flex items-center justify-center text-xs font-mono-num text-[#6E7177]">Sin datos para este filtro</div>`;
+    dotsEl.innerHTML = '';
+    document.getElementById(`c3d-${key}-caption`).textContent = '—';
+    return;
+  }
+
+  container.innerHTML = st.items.map((r, idx) => {
+    const handle = extractHandle(r.url, r.artist);
+    const totalReact = r.likes + r.comments + r.shares;
+    const metricPrimary = key === 'viewed' ? `▶ ${fmtCompact(r.views)}` : `♥ ${fmtCompact(totalReact)}`;
+    const metricSecondary = key === 'viewed' ? `${fmtCompact(totalReact)} int.` : `${fmtCompact(r.views)} v.`;
+    const coverSrc = getDirectThumbnail(r, `${metricPrimary} · ${metricSecondary}`);
+
+    return `
+      <article class="c3d-card" data-idx="${idx}" onclick="handleC3DCardClick('${key}', ${idx})">
+        <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(handle)}" loading="lazy" onerror="this.src='${buildBrandedCoverDataUrl(r.platform, handle, metricPrimary)}'">
+        <div class="c3d-inner">
+          <div class="c3d-top">
+            <span class="c3d-rank">#${idx + 1}</span>
+            <span class="c3d-plat">${escapeHtml(r.platform)}</span>
+          </div>
+          <div class="c3d-play" title="Reproducir en mini reproductor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="c3d-bottom">
+            <div class="c3d-handle">${escapeHtml(handle)}</div>
+            <div class="c3d-metric">
+              <span>${metricPrimary}</span>
+              <span class="text-[#9FA1A5]">${metricSecondary}</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  dotsEl.innerHTML = st.items.map((_, idx) => `
+    <button type="button" class="c3d-dot" aria-label="Ir al #${idx + 1}" onclick="goC3D('${key}', ${idx})"></button>
+  `).join('');
+
+  update3DPositions(key);
+}
+
+function update3DPositions(key) {
+  const st = c3dState[key];
+  const n = st.items.length;
+  if (!n) return;
+
+  const cards = document.querySelectorAll(`#c3d-${key}-cards .c3d-card`);
+  const dots = document.querySelectorAll(`#c3d-${key}-dots .c3d-dot`);
+
+  cards.forEach((card, idx) => {
+    let offset = idx - st.active;
+    if (offset > n / 2) offset -= n;
+    if (offset < -n / 2) offset += n;
+
+    const abs = Math.abs(offset);
+    let transform = '';
+    let zIndex = 10;
+    let opacity = 0;
+
+    if (offset === 0) {
+      transform = 'translate(-50%, -50%) translateZ(40px) scale(1)';
+      zIndex = 25;
+      opacity = 1;
+    } else if (abs === 1) {
+      const sign = offset > 0 ? 1 : -1;
+      transform = `translate(-50%, -50%) translateX(${sign * 96}px) translateZ(-70px) rotateY(${-sign * 24}deg) scale(0.84)`;
+      zIndex = 18;
+      opacity = 0.78;
+    } else if (abs === 2) {
+      const sign = offset > 0 ? 1 : -1;
+      transform = `translate(-50%, -50%) translateX(${sign * 156}px) translateZ(-160px) rotateY(${-sign * 34}deg) scale(0.68)`;
+      zIndex = 12;
+      opacity = 0.44;
+    } else {
+      transform = 'translate(-50%, -50%) translateZ(-260px) scale(0.5)';
+      zIndex = 4;
+      opacity = 0;
+    }
+
+    card.style.transform = transform;
+    card.style.zIndex = zIndex;
+    card.style.opacity = opacity;
+    card.style.pointerEvents = abs <= 2 ? 'auto' : 'none';
+    card.classList.toggle('is-center', offset === 0);
+  });
+
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle('is-active', idx === st.active);
+  });
+
+  const activeItem = st.items[st.active];
+  const capEl = document.getElementById(`c3d-${key}-caption`);
+  if (activeItem && capEl) {
+    const handle = extractHandle(activeItem.url, activeItem.artist);
+    const totalReact = activeItem.likes + activeItem.comments + activeItem.shares;
+    capEl.textContent = `#${st.active + 1} · ${handle} — ${fmtCompact(activeItem.views)} vistas · ${fmtCompact(totalReact)} int.`;
+  }
+}
+
+function handleC3DCardClick(key, idx) {
+  const st = c3dState[key];
+  if (!st || !st.items[idx]) return;
+  if (st.active !== idx) {
+    goC3D(key, idx);
+    return;
+  }
+  const item = st.items[idx];
+  const href = safeUrl(item.url);
+  if (!href) return;
+  const label = `${item.artist} · ${item.campaign} (${extractHandle(item.url, item.artist)})`;
+  if (typeof window.openWitnessMiniPlayer === 'function') {
+    window.openWitnessMiniPlayer(href, label);
+  } else {
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
+}
+
 function renderCharts(views, likes, shares, comments, interactions, platMap) {
+  if (typeof Chart === 'undefined') return;
+
   const hasData = views > 0 || interactions > 0;
   document.getElementById('empty-chart-1').classList.toggle('hidden', hasData);
   document.getElementById('empty-chart-2').classList.toggle('hidden', hasData);
@@ -812,74 +1648,82 @@ function renderCharts(views, likes, shares, comments, interactions, platMap) {
 
   ['chart1', 'chart2', 'chart3'].forEach(k => { if (charts[k]) charts[k].destroy(); });
 
-  const baseOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { display: false }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } },
-      y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } }
-    }
-  };
-
-  charts.chart1 = new Chart(document.getElementById('chart-interactions-type'), {
-    type: 'bar',
-    data: {
-      labels: ['Likes', 'Compartidos', 'Comentarios'],
-      datasets: [{
-        data: [likes, shares, comments],
-        backgroundColor: ['#FFFFFF', '#9FA1A5', '#4B5563'],
-        borderRadius: 6
-      }]
-    },
-    options: baseOptions
-  });
+  const c1 = document.getElementById('chart-interactions-type');
+  if (c1) {
+    charts.chart1 = new Chart(c1, {
+      type: 'bar',
+      data: {
+        labels: ['Likes', 'Compartidos', 'Comentarios'],
+        datasets: [{
+          data: [likes, shares, comments],
+          backgroundColor: ['#FFFFFF', '#9FA1A5', '#4B5563'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { type: 'category', grid: { display: false }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } },
+          y: { type: 'linear', beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } }
+        }
+      }
+    });
+  }
 
   const er = views > 0 ? Number(((interactions / views) * 100).toFixed(2)) : 0;
   const lr = views > 0 ? Number(((likes / views) * 100).toFixed(2)) : 0;
   const sr = views > 0 ? Number(((shares / views) * 100).toFixed(2)) : 0;
   const cr = views > 0 ? Number(((comments / views) * 100).toFixed(2)) : 0;
 
-  charts.chart2 = new Chart(document.getElementById('chart-rates'), {
-    type: 'bar',
-    data: {
-      labels: ['Interacciones', 'Likes', 'Compartidos', 'Comentarios'],
-      datasets: [{
-        data: [er, lr, sr, cr],
-        backgroundColor: ['#FFFFFF', '#9FA1A5', '#9FA1A5', '#4B5563'],
-        borderRadius: 6
-      }]
-    },
-    options: {
-      ...baseOptions,
-      indexAxis: 'y'
-    }
-  });
+  const c2 = document.getElementById('chart-rates');
+  if (c2) {
+    charts.chart2 = new Chart(c2, {
+      type: 'bar',
+      data: {
+        labels: ['Interacciones', 'Likes', 'Compartidos', 'Comentarios'],
+        datasets: [{
+          data: [er, lr, sr, cr],
+          backgroundColor: ['#FFFFFF', '#9FA1A5', '#9FA1A5', '#4B5563'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.x}%` } } },
+        scales: {
+          x: { type: 'linear', beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 }, callback: (v) => v + '%' } },
+          y: { type: 'category', grid: { display: false }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } }
+        }
+      }
+    });
+  }
 
   const platLabels = Object.keys(platMap);
   const platCounts = platLabels.map(k => platMap[k].pubs);
 
-  charts.chart3 = new Chart(document.getElementById('chart-platforms'), {
-    type: 'doughnut',
-    data: {
-      labels: platLabels,
-      datasets: [{
-        data: platCounts,
-        backgroundColor: ['#FFFFFF', '#25467A', '#9FA1A5', '#4B5563'],
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } }
-        }
+  const c3 = document.getElementById('chart-platforms');
+  if (c3) {
+    charts.chart3 = new Chart(c3, {
+      type: 'doughnut',
+      data: {
+        labels: platLabels,
+        datasets: [{
+          data: platCounts,
+          backgroundColor: ['#FFFFFF', '#25467A', '#9FA1A5', '#4B5563'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } } }
       }
-    }
-  });
+    });
+  }
 }
 
 function renderPlatformTable(platMap, totalPubs, totalViews, totalLikes, totalComments, totalShares, totalInteractions) {
@@ -923,7 +1767,9 @@ function renderPlatformTable(platMap, totalPubs, totalViews, totalLikes, totalCo
 }
 
 function renderSpotifyChart() {
+  if (typeof Chart === 'undefined') return;
   if (charts.spotify) charts.spotify.destroy();
+
   const artistLower = document.getElementById('filter-artist').value.trim().toLowerCase();
   const campLower = document.getElementById('filter-campaign').value.trim().toLowerCase();
 
@@ -944,32 +1790,29 @@ function renderSpotifyChart() {
 
   emptyEl.classList.add('hidden');
 
-  // Sum daily streams per date across filtered tracks
   const byDate = new Map();
-  // Sum max accumulated_streams per unique artist+song pair
   const maxAccumByTrack = new Map();
 
   filtered.forEach(s => {
     const dateKey = (s.date || s.fecha || '').toString().trim();
     const daily = Number(s.streams || s.total_streams || 0) || 0;
     const accum = Number(s.accumulated_streams ?? s.total_streams ?? s.streams ?? 0) || 0;
-    const trackKey = `${(s.artist || '').toLowerCase()}|||${(s.song || s.campaign || s.track || '').toLowerCase()}`;
+    const trackKey = `${(s.artist || '').toString().toLowerCase()}|||${(s.song || s.campaign || s.track || '').toString().toLowerCase()}`;
 
-    if (dateKey) {
-      byDate.set(dateKey, (byDate.get(dateKey) || 0) + daily);
-    }
-    if (!maxAccumByTrack.has(trackKey) || accum > maxAccumByTrack.get(trackKey)) {
-      maxAccumByTrack.set(trackKey, accum);
-    }
+    if (dateKey) byDate.set(dateKey, (byDate.get(dateKey) || 0) + daily);
+    if (!maxAccumByTrack.has(trackKey) || accum > maxAccumByTrack.get(trackKey)) maxAccumByTrack.set(trackKey, accum);
   });
 
-  const sortedDates = Array.from(byDate.keys()).sort((a, b) => a.localeCompare(b));
+  const sortedDates = Array.from(byDate.keys()).sort((a, b) => String(a).localeCompare(String(b)));
   const seriesValues = sortedDates.map(d => byDate.get(d));
   const totalAccumulated = Array.from(maxAccumByTrack.values()).reduce((sum, v) => sum + v, 0);
 
   document.getElementById('spotify-total-badge').textContent = `Streams acumulados: ${fmtInt(totalAccumulated)}`;
 
-  charts.spotify = new Chart(document.getElementById('chart-spotify-streams'), {
+  const canvas = document.getElementById('chart-spotify-streams');
+  if (!canvas) return;
+
+  charts.spotify = new Chart(canvas, {
     type: 'line',
     data: {
       labels: sortedDates,
@@ -1016,7 +1859,7 @@ function renderWitnessTable(rows) {
     const href = safeUrl(r.url);
     const label = escapeHtml((r.url || '').replace(/^https?:\/\//i, '') || 'Sin liga');
     const linkHtml = href
-      ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">${label}</a>`
+      ? `<a href="${escapeHtml(href)}" data-title="${escapeHtml(`${r.artist} · ${r.campaign}`)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">${label}</a>`
       : `<span class="text-[#6E7177]">${label}</span>`;
 
     return `
@@ -1047,6 +1890,10 @@ async function generateAIInsights() {
   const content = document.getElementById('ai-insights-content');
   const btn = document.getElementById('btn-ai-insights');
 
+  const renderInsightError = (msg) => {
+    content.innerHTML = `<div class="text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3.5 py-2.5 leading-relaxed"><strong class="font-semibold text-red-200">No fue posible generar los insights:</strong><div class="mt-1 whitespace-pre-wrap">${escapeHtml(msg)}</div></div>`;
+  };
+
   panel.classList.remove('hidden');
   content.innerHTML = `<span class="animate-pulse text-[#9FA1A5]">Analizando métricas de campaña y tendencias de audio con Gemini...</span>`;
   btn.disabled = true;
@@ -1061,32 +1908,55 @@ async function generateAIInsights() {
       password: sessionCreds.password,
       artist,
       campaign,
-      save: '0' // Cambia a '1' si deseas guardar automáticamente en la pestaña Insights
+      save: '0'
     });
 
-    if (data.authorized === false) {
-      sessionStorage.removeItem('cp_password');
+    if (!data || typeof data !== 'object') {
+      renderInsightError('Respuesta inválida del servidor.');
+      return;
+    }
+
+    const msg = String(data.message || '');
+    const isAuthFailure =
+      data.authError === true ||
+      (
+        data.authorized === false &&
+        data.errorType !== 'SERVER_ERROR' &&
+        data.errorType !== 'GEMINI_ERROR' &&
+        data.errorType !== 'BAD_REQUEST' &&
+        !/^(Server error|Gemini API Error|Error cargando datos|Error loading campaign data|Invalid JSON)/i.test(msg)
+      );
+
+    if (isAuthFailure) {
+      safeStorage.remove('cp_password');
       sessionCreds.password = '';
-      content.innerHTML = `<span class="text-red-400">${escapeHtml(data.message || 'Sesión inválida.')}</span>`;
-      showLoginError(data.message || 'Vuelve a iniciar sesión.');
+      renderInsightError(msg || 'Sesión inválida.');
+      showLoginError(msg || 'Vuelve a iniciar sesión.');
       document.getElementById('login-overlay').classList.remove('hidden');
       return;
     }
 
     if (data.success === false) {
-      content.innerHTML = `<span class="text-red-400">${escapeHtml(data.message || 'No fue posible generar el análisis.')}</span>`;
+      renderInsightError(msg || 'No fue posible generar el análisis.');
       return;
     }
 
     const list = data.generatedInsights || [];
+    const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+    const warningHtml = warnings.length
+      ? `<div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3.5 py-2.5 leading-relaxed mb-3"><strong class="font-semibold text-amber-200">Advertencias en algunas campañas:</strong><div class="mt-1">${warnings.map(w => `${escapeHtml(w.artist)} · ${escapeHtml(w.campaign)}: ${escapeHtml(w.error)}`).join('<br>')}</div></div>`
+      : '';
+
     if (!list.length) {
-      content.innerHTML = data.insights || data.text
-        ? formatInsightText(data.insights || data.text)
-        : 'Sin observaciones adicionales.';
+      content.innerHTML = warningHtml + (
+        data.insights || data.text
+          ? formatInsightText(data.insights || data.text)
+          : 'Sin observaciones adicionales.'
+      );
       return;
     }
 
-    content.innerHTML = list.map(item => `
+    content.innerHTML = warningHtml + list.map(item => `
       <div class="border border-white/10 rounded-lg p-4 bg-white/[0.02]">
         <div class="text-xs font-mono-num text-sky-300 uppercase tracking-wider mb-2">
           ${escapeHtml(item.artist)} · ${escapeHtml(item.campaign)} (${escapeHtml(item.created_at)})
@@ -1096,7 +1966,7 @@ async function generateAIInsights() {
     `).join('');
   } catch (err) {
     console.error('Error Gemini:', err);
-    content.innerHTML = `<span class="text-red-400">No fue posible generar el análisis en este momento.</span>`;
+    renderInsightError(err && err.message ? err.message : 'Error de conexión al generar el análisis.');
   } finally {
     btn.disabled = false;
   }
@@ -1121,6 +1991,11 @@ async function getLogoDataURL() {
 }
 
 async function exportFullReportToPDF() {
+  if (typeof html2pdf === 'undefined') {
+    alert('La librería html2pdf no pudo cargarse. Verifica tu conexión e intenta de nuevo.');
+    return;
+  }
+
   const btn = document.getElementById('btn-export-pdf');
   const originalHTML = btn ? btn.innerHTML : '';
   if (btn) {
@@ -1222,7 +2097,6 @@ async function exportFullReportToPDF() {
     let pageCounter = 1;
     const slidesHTML = [];
 
-    // SLIDE 00: PORTADA
     slidesHTML.push(`
       <div class="pdf-slide" style="background: radial-gradient(circle at 85% 20%, #1B263B 0%, #161719 58%);">
         <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -1232,7 +2106,6 @@ async function exportFullReportToPDF() {
           </div>
           <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.14em;">${monthYear}</div>
         </div>
-
         <div style="margin:auto 0;">
           <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; letter-spacing:0.2em; margin-bottom:14px;">REPORTE DE CAMPAÑA DIGITAL</div>
           <h1 style="font-family:'Space Grotesk',sans-serif; font-size:66px; font-weight:700; line-height:1.02; margin:0; letter-spacing:-0.03em;">${campaignName}</h1>
@@ -1241,7 +2114,6 @@ async function exportFullReportToPDF() {
             ${fmtInt(totalPubs)} publicaciones (${platSummaryText}) · corte al ${cutoffDate}
           </p>
         </div>
-
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.12); padding-top:18px;">
           <div style="display:flex; gap:12px;">
             ${['CONTENIDO', 'DISTRIBUCIÓN', 'ENGAGEMENT'].map(tag => `<span style="border:1px solid rgba(255,255,255,0.2); padding:5px 14px; border-radius:999px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.14em;">${tag}</span>`).join('')}
@@ -1251,7 +2123,6 @@ async function exportFullReportToPDF() {
       </div>
     `);
 
-    // SLIDE 01: RESUMEN EJECUTIVO
     slidesHTML.push(`
       <div class="pdf-slide">
         ${slideHeader('01', 'RESUMEN EJECUTIVO', `${fmtCompact(totalViews)} de vistas, ${fmtInt(totalPubs)} publicaciones.`)}
@@ -1277,7 +2148,6 @@ async function exportFullReportToPDF() {
             <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5;">${platSummaryText}</div>
           </div>
         </div>
-
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:16px;">
           <div class="pdf-card" style="padding:20px;">
             <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; margin-bottom:8px;">01 · TASA DE RESPUESTA</div>
@@ -1296,343 +2166,7 @@ async function exportFullReportToPDF() {
       </div>
     `);
 
-    // SLIDE 02: LA CAMPAÑA
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('02', 'LA CAMPAÑA', `${fmtInt(totalPubs)} publicaciones, una canción.`)}
-        <p style="font-size:15px; color:#9FA1A5; margin:6px 0 0 0;">
-          Campaña de contenido para impulsar <strong style="color:#FFF;">"${campaignName}"</strong> de ${artistName}, con una red de cuentas publicando videos y carruseles.
-        </p>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; margin-top:16px;">
-          <div class="pdf-card" style="padding:22px;">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:48px; font-weight:700;">${fmtInt(totalPubs)}</div>
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em;">PUBLICACIONES</div>
-          </div>
-          <div class="pdf-card" style="padding:22px;">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:48px; font-weight:700;">${handles.size > 0 ? handles.size + '+' : 'Red Activa'}</div>
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em;">CUENTAS CON USUARIO VISIBLE</div>
-          </div>
-          <div class="pdf-card" style="padding:22px;">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:48px; font-weight:700;">${platEntries.length}</div>
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em;">PLATAFORMAS · CORTE ${shortCutoff}</div>
-          </div>
-        </div>
-
-        <div class="pdf-card" style="padding:20px; margin-top:16px;">
-          <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em; margin-bottom:12px;">PUBLICACIONES POR PLATAFORMA</div>
-          ${platEntries.map(([plat, st]) => {
-            const pct = totalPubs > 0 ? Math.max(2, Math.round((st.pubs / totalPubs) * 100)) : 0;
-            return `
-              <div style="display:flex; align-items:center; gap:16px; margin-bottom:10px;">
-                <div style="width:120px; font-size:14px; font-weight:600;">${escapeHtml(plat)}</div>
-                <div style="flex:1; background:#26292E; height:14px; border-radius:4px; overflow:hidden;">
-                  <div style="width:${pct}%; background:#FFFFFF; height:100%;"></div>
-                </div>
-                <div style="width:100px; text-align:right; font-family:'DM Mono',monospace; font-size:14px;">${fmtInt(st.pubs)} (${pct}%)</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 03: ALCANCE Y FUNNEL
-    const maxEng = Math.max(totalInteractions, 1);
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('03', 'ALCANCE', `${fmtCompact(totalInteractions)} de interacciones.`)}
-        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:24px; margin-top:16px; align-items:stretch;">
-          <div class="pdf-card" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:12px;">
-              <span style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5;">VISTAS TOTALES</span>
-              <span style="font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:700;">${fmtCompact(totalViews)}</span>
-            </div>
-            ${[
-              { label: 'Interacciones Totales', val: totalInteractions, color: '#FFFFFF' },
-              { label: 'Likes', val: totalLikes, color: '#D1D5DB' },
-              { label: 'Compartidos', val: totalShares, color: '#9FA1A5' },
-              { label: 'Comentarios', val: totalComments, color: '#6E7177' }
-            ].map(item => `
-              <div style="margin-top:12px;">
-                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
-                  <span style="color:#E5E7EB;">${item.label}</span>
-                  <span style="font-family:'DM Mono',monospace; font-weight:600;">${fmtCompact(item.val)}</span>
-                </div>
-                <div style="background:#26292E; height:12px; border-radius:4px; overflow:hidden;">
-                  <div style="width:${Math.max(1, (item.val / maxEng) * 100)}%; background:${item.color}; height:100%;"></div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:14px;">
-            <div class="pdf-card-navy" style="padding:20px; flex:1; display:flex; flex-direction:column; justify-content:center;">
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:42px; font-weight:700;">${erViews}%</div>
-              <div style="font-size:13px; color:#9FA1A5; margin-top:4px;">interacciones sobre vistas</div>
-            </div>
-            <div class="pdf-card" style="padding:20px; flex:1; display:flex; flex-direction:column; justify-content:center;">
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:42px; font-weight:700;">${fmtCompact(avgViews)}</div>
-              <div style="font-size:13px; color:#9FA1A5; margin-top:4px;">vistas promedio por publicación</div>
-            </div>
-            <div class="pdf-card" style="padding:20px; flex:1; display:flex; flex-direction:column; justify-content:center;">
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:42px; font-weight:700;">${sharesRate}%</div>
-              <div style="font-size:13px; color:#9FA1A5; margin-top:4px;">compartidos sobre vistas</div>
-            </div>
-          </div>
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 04: DASHBOARD DE CAMPAÑA (COMPOSICIÓN Y TASAS)
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('04', 'DASHBOARD DE CAMPAÑA', 'Composición y tasas sobre vistas.')}
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:16px;">
-          <div class="pdf-card" style="padding:24px;">
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.1em; margin-bottom:14px;">COMPOSICIÓN (${fmtInt(totalInteractions)} INTERACCIONES)</div>
-            <table style="width:100%; border-collapse:collapse; font-size:14px;">
-              <thead>
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.12); color:#9FA1A5; font-family:'DM Mono',monospace; font-size:11px; text-align:left;">
-                  <th style="padding:10px 0;">MÉTRICA</th>
-                  <th style="padding:10px 0; text-align:right;">% TOTAL</th>
-                  <th style="padding:10px 0; text-align:right;">VOLUMEN</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
-                  <td style="padding:14px 0; font-weight:600;">Likes</td>
-                  <td style="padding:14px 0; text-align:right; font-family:'DM Mono',monospace;">${likesShare}%</td>
-                  <td style="padding:14px 0; text-align:right; font-family:'DM Mono',monospace;">${fmtInt(totalLikes)}</td>
-                </tr>
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
-                  <td style="padding:14px 0; font-weight:600;">Compartidos</td>
-                  <td style="padding:14px 0; text-align:right; font-family:'DM Mono',monospace;">${sharesShare}%</td>
-                  <td style="padding:14px 0; text-align:right; font-family:'DM Mono',monospace;">${fmtInt(totalShares)}</td>
-                </tr>
-                <tr>
-                  <td style="padding:14px 0; font-weight:600;">Comentarios</td>
-                  <td style="padding:14px 0; text-align:right; font-family:'DM Mono',monospace;">${commentsShare}%</td>
-                  <td style="padding:14px 0; text-align:right; font-family:'DM Mono',monospace;">${fmtInt(totalComments)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="pdf-card" style="padding:24px;">
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.1em; margin-bottom:14px;">TASAS SOBRE VISTAS (% DE LAS ${fmtCompact(totalViews)} VISTAS)</div>
-            ${[
-              { name: 'Interacciones', pct: erViews, w: Math.min(100, Number(erViews) * 4), col: '#FFFFFF' },
-              { name: 'Likes', pct: likesRate, w: Math.min(100, Number(likesRate) * 4), col: '#9FA1A5' },
-              { name: 'Compartidos', pct: sharesRate, w: Math.min(100, Number(sharesRate) * 4), col: '#9FA1A5' },
-              { name: 'Comentarios', pct: commentsRate, w: Math.max(2, Number(commentsRate) * 4), col: '#6E7177' }
-            ].map(r => `
-              <div style="margin-bottom:15px;">
-                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
-                  <span>${r.name}</span>
-                  <span style="font-family:'DM Mono',monospace; font-weight:700;">${r.pct}%</span>
-                </div>
-                <div style="background:#26292E; height:14px; border-radius:4px; overflow:hidden;">
-                  <div style="width:${r.w}%; background:${r.col}; height:100%;"></div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 05: POR PLATAFORMA
     const topPlat = escapeHtml(platEntries[0]?.[0] || 'TikTok');
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('05', 'POR PLATAFORMA', `El resultado vino principalmente de ${topPlat}.`)}
-        <div class="pdf-card" style="padding:18px; margin-top:14px;">
-          <table style="width:100%; border-collapse:collapse; font-size:13px;">
-            <thead>
-              <tr style="border-bottom:1px solid rgba(255,255,255,0.14); color:#9FA1A5; font-family:'DM Mono',monospace; font-size:11px; text-align:right;">
-                <th style="text-align:left; padding:10px 8px;">PLATAFORMA</th>
-                <th style="padding:10px 8px;">PUBLICACIONES</th>
-                <th style="padding:10px 8px;">VISTAS</th>
-                <th style="padding:10px 8px;">LIKES</th>
-                <th style="padding:10px 8px;">COMENTARIOS</th>
-                <th style="padding:10px 8px;">COMPARTIDOS</th>
-                <th style="padding:10px 8px;">INTERACCIONES</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${platEntries.map(([plat, st]) => `
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.06); text-align:right; font-family:'DM Mono',monospace;">
-                  <td style="text-align:left; padding:10px 8px; font-family:'DM Sans',sans-serif; font-weight:600;">${escapeHtml(plat)}</td>
-                  <td style="padding:10px 8px;">${fmtInt(st.pubs)}</td>
-                  <td style="padding:10px 8px;">${fmtInt(st.views)}</td>
-                  <td style="padding:10px 8px;">${fmtInt(st.likes)}</td>
-                  <td style="padding:10px 8px;">${fmtInt(st.comments)}</td>
-                  <td style="padding:10px 8px;">${fmtInt(st.shares)}</td>
-                  <td style="padding:10px 8px; font-weight:700; color:#FFFFFF;">${fmtInt(st.likes + st.comments + st.shares)}</td>
-                </tr>
-              `).join('')}
-              <tr style="background:#26292E; text-align:right; font-family:'DM Mono',monospace; font-weight:700;">
-                <td style="text-align:left; padding:12px 8px; font-family:'DM Sans',sans-serif;">Total</td>
-                <td style="padding:12px 8px;">${fmtInt(totalPubs)}</td>
-                <td style="padding:12px 8px;">${fmtInt(totalViews)}</td>
-                <td style="padding:12px 8px;">${fmtInt(totalLikes)}</td>
-                <td style="padding:12px 8px;">${fmtInt(totalComments)}</td>
-                <td style="padding:12px 8px;">${fmtInt(totalShares)}</td>
-                <td style="padding:12px 8px; color:#22C55E;">${fmtInt(totalInteractions)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:14px;">
-          <div class="pdf-card" style="padding:18px;">
-            <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5; letter-spacing:0.12em; margin-bottom:6px;">LECTURA</div>
-            <div style="font-size:13px; color:#E5E7EB; line-height:1.45;">${topPlat} concentró el mayor volumen de vistas e interacciones medidas en el corte actual.</div>
-          </div>
-          <div class="pdf-card-navy" style="padding:18px;">
-            <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5; letter-spacing:0.12em; margin-bottom:6px;">PARA LA SIGUIENTE FASE</div>
-            <div style="font-size:13px; color:#E5E7EB; line-height:1.45;">Respaldar publicaciones en plataformas secundarias con captura directa para complementar métricas de API.</div>
-          </div>
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 06: HALLAZGOS
-    const shareRatio = totalShares > 0 ? Math.max(1, Math.round(totalViews / totalShares)) : 0;
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('06', 'HALLAZGOS', 'Lo que dejó la campaña.')}
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:18px; flex:1;">
-          <div class="pdf-card" style="padding:26px;">
-            <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; margin-bottom:10px;">01 · ALCANCE</div>
-            <div style="font-size:16px; line-height:1.5;">${fmtInt(totalPubs)} publicaciones sumaron <strong>${fmtInt(totalViews)} vistas</strong>: unas ${fmtCompact(avgViews)} por publicación.</div>
-          </div>
-          <div class="pdf-card" style="padding:26px;">
-            <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; margin-bottom:10px;">02 · ENGAGEMENT</div>
-            <div style="font-size:16px; line-height:1.5;">Se generaron <strong>${fmtInt(totalInteractions)} interacciones</strong>: el ${erViews}% de las vistas.</div>
-          </div>
-          <div class="pdf-card" style="padding:26px;">
-            <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; margin-bottom:10px;">03 · COMPARTIDOS</div>
-            <div style="font-size:16px; line-height:1.5;"><strong>${fmtInt(totalShares)} compartidos</strong>: 1 de cada ${shareRatio} vistas terminó compartida.</div>
-          </div>
-          <div class="pdf-card" style="padding:26px;">
-            <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; margin-bottom:10px;">04 · PLATAFORMA</div>
-            <div style="font-size:16px; line-height:1.5;">El resultado principal vino de ${topPlat}, impulsando el descubrimiento orgánico del audio.</div>
-          </div>
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 07: SIGUIENTE PASO
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('07', 'SIGUIENTE PASO', 'Tres movimientos para la fase 2.')}
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; margin-top:18px; flex:1;">
-          <div class="pdf-card" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:#9FA1A5;">01</div>
-              <h3 style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin:10px 0;">Detonar la conversación</h3>
-              <p style="font-size:14px; color:#9FA1A5; line-height:1.5;">Preguntas y retos en el texto de cada publicación para que la gente comente, no solo dé like.</p>
-            </div>
-            <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; font-family:'DM Mono',monospace; font-size:11px; color:#E5E7EB;">
-              COMENTARIOS: ${fmtInt(totalComments)} (${commentsRate}% DE LAS VISTAS)
-            </div>
-          </div>
-
-          <div class="pdf-card-navy" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:#9FA1A5;">02</div>
-              <h3 style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin:10px 0;">Replicar a los ganadores</h3>
-              <p style="font-size:14px; color:#D1D5DB; line-height:1.5;">Ubicar las publicaciones que más vistas jalaron y repetir su formato en más cuentas de la red.</p>
-            </div>
-            <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:12px; font-family:'DM Mono',monospace; font-size:11px; color:#FFFFFF;">
-              PROMEDIO: ${fmtCompact(avgViews)} VISTAS POR PUBLICACIÓN
-            </div>
-          </div>
-
-          <div class="pdf-card" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:#9FA1A5;">03</div>
-              <h3 style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin:10px 0;">Sumar Instagram y Shorts</h3>
-              <p style="font-size:14px; color:#9FA1A5; line-height:1.5;">Llevar los formatos que funcionaron en ${topPlat} a Reels y respaldar cada métrica con captura.</p>
-            </div>
-            <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; font-family:'DM Mono',monospace; font-size:11px; color:#E5E7EB;">
-              TESTIGOS AUDITADOS: ${fmtInt(totalPubs)} LIGAS
-            </div>
-          </div>
-        </div>
-        <div style="text-align:center; font-family:'DM Mono',monospace; font-size:11px; color:#6E7177; letter-spacing:0.14em; margin-top:10px;">
-          INVERSIÓN Y CALENDARIO EN PROPUESTA APARTE
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 08: FUENTES Y DEFINICIONES
-    slidesHTML.push(`
-      <div class="pdf-slide">
-        ${slideHeader('08', 'FUENTES Y DEFINICIONES', 'De dónde sale cada número.')}
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:18px; flex:1;">
-          <div class="pdf-card" style="padding:24px;">
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em; margin-bottom:16px;">DEFINICIONES</div>
-            <div style="margin-bottom:16px;">
-              <div style="font-weight:700; font-size:14px;">VISTAS</div>
-              <div style="font-size:13px; color:#9FA1A5;">Reproducciones de las publicaciones: ${fmtInt(totalViews)}.</div>
-            </div>
-            <div style="margin-bottom:16px;">
-              <div style="font-weight:700; font-size:14px;">INTERACCIONES</div>
-              <div style="font-size:13px; color:#9FA1A5;">Likes + comentarios + compartidos: ${fmtInt(totalInteractions)}.</div>
-            </div>
-            <div>
-              <div style="font-weight:700; font-size:14px;">TASA SOBRE VISTAS</div>
-              <div style="font-size:13px; color:#9FA1A5;">Interacciones entre vistas: ${fmtInt(totalInteractions)} ÷ ${fmtInt(totalViews)} = ${erViews}%.</div>
-            </div>
-          </div>
-
-          <div class="pdf-card" style="padding:24px;">
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em; margin-bottom:16px;">LA CAMPAÑA</div>
-            <div style="margin-bottom:16px;">
-              <div style="font-weight:700; font-size:14px;">CORTE</div>
-              <div style="font-size:13px; color:#9FA1A5;">Reporte de engagement con corte al ${shortCutoff}.</div>
-            </div>
-            <div style="margin-bottom:16px;">
-              <div style="font-weight:700; font-size:14px;">PUBLICACIONES</div>
-              <div style="font-size:13px; color:#9FA1A5;">${platSummaryText} con "${campaignName}".</div>
-            </div>
-            <div>
-              <div style="font-weight:700; font-size:14px;">TESTIGOS</div>
-              <div style="font-size:13px; color:#9FA1A5;">${fmtInt(totalPubs)} ligas de soporte en la sección siguiente.</div>
-            </div>
-          </div>
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDE 09: SECCIÓN DIVIDER TESTIGOS
-    slidesHTML.push(`
-      <div class="pdf-slide" style="background: radial-gradient(circle at 20% 80%, #1B263B 0%, #161719 60%);">
-        ${slideHeader('09', 'SECCIÓN')}
-        <div style="margin:auto 0;">
-          <div style="font-family:'DM Mono',monospace; font-size:13px; color:#9FA1A5; letter-spacing:0.18em; margin-bottom:10px;">ANEXO DE AUDITORÍA</div>
-          <h2 style="font-family:'Space Grotesk',sans-serif; font-size:52px; font-weight:700; margin:0;">Testigos soporte en link</h2>
-          <p style="font-size:16px; color:#9FA1A5; margin-top:12px; max-width:680px;">
-            ${fmtInt(totalPubs)} ligas de las publicaciones de la campaña. Cada una abre el video o carrusel en su plataforma.
-          </p>
-          <div style="display:flex; gap:14px; margin-top:24px; flex-wrap:wrap;">
-            ${platEntries.map(([plat, st]) => `<span style="background:#26292E; border:1px solid rgba(255,255,255,0.14); padding:8px 16px; border-radius:6px; font-family:'DM Mono',monospace; font-size:13px;">${fmtInt(st.pubs)} ${escapeHtml(plat.toUpperCase())}</span>`).join('')}
-          </div>
-        </div>
-        ${slideFooter(pageCounter++)}
-      </div>
-    `);
-
-    // SLIDES PAGINADOS DE TESTIGOS (38 ligas por slide en 2 columnas de 19)
     const linksPerSlide = 38;
     const allLinks = rows.map(r => (r.url || '').replace(/^https?:\/\//i, '').trim()).filter(Boolean);
     const padLen = Math.max(3, String(allLinks.length).length);
@@ -1655,9 +2189,9 @@ async function exportFullReportToPDF() {
 
       slidesHTML.push(`
         <div class="pdf-slide">
-          ${slideHeader('09', 'TESTIGOS SOPORTE EN LINK')}
+          ${slideHeader('06', 'TESTIGOS SOPORTE EN LINK')}
           <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; margin:8px 0 8px 0;">
-            Ligas ${startNum}–${endNum} de ${totalStr}
+            Ligas ${startNum}–${endNum} de ${totalStr} · Plataforma principal: ${topPlat}
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; flex:1; overflow:hidden;">
             <div>${renderCol(col1, 0)}</div>
@@ -1668,47 +2202,14 @@ async function exportFullReportToPDF() {
       `);
     }
 
-    // SLIDE FINAL: CIERRE
-    slidesHTML.push(`
-      <div class="pdf-slide" style="background: radial-gradient(circle at 80% 80%, #1B263B 0%, #161719 60%);">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.18em;">SIGUIENTE PASO · FASE 2</div>
-          <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.14em;">${monthYear}</div>
-        </div>
-        <div style="margin:auto 0;">
-          <h2 style="font-family:'Space Grotesk',sans-serif; font-size:76px; font-weight:700; margin:0; letter-spacing:-0.03em;">GRACIAS</h2>
-          <div style="margin-top:28px; border-left:2px solid #FFFFFF; padding-left:18px;">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700;">Ari Yáñez</div>
-            <div style="font-family:'DM Mono',monospace; font-size:12px; color:#9FA1A5; letter-spacing:0.12em; margin-top:2px;">CEO &amp; FOUNDER TAURO</div>
-            <div style="font-family:'DM Mono',monospace; font-size:13px; color:#FFFFFF; margin-top:8px;">INFO@TAUROMKT.COM</div>
-          </div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.12); padding-top:16px;">
-          <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5; letter-spacing:0.16em;">ESTRATEGIA · CONTENIDO · DISTRIBUCIÓN · RESULTADOS</div>
-          <div style="font-family:'DM Mono',monospace; font-size:11px; color:#6E7177; letter-spacing:0.14em;">TAURO ON / OFFLINE SOLUTIONS</div>
-        </div>
-      </div>
-    `);
-
     staging.innerHTML = slidesHTML.join('');
 
     const opt = {
       margin: 0,
       filename: `TAURO × ${rawArtistFile} · Reporte ${rawCampFile}.pdf`,
       image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#161719',
-        width: 1280,
-        windowWidth: 1280
-      },
-      jsPDF: {
-        unit: 'px',
-        format: [1280, 720],
-        orientation: 'landscape',
-        hotfixes: ['px_scaling']
-      },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#161719', width: 1280, windowWidth: 1280 },
+      jsPDF: { unit: 'px', format: [1280, 720], orientation: 'landscape', hotfixes: ['px_scaling'] },
       pagebreak: { mode: ['css', 'legacy'] }
     };
 
@@ -1725,6 +2226,283 @@ async function exportFullReportToPDF() {
     }
   }
 }
+</script>
+
+<!-- Witness Mini-Player Modal -->
+<div id="witness-mini-backdrop" class="print:hidden" role="dialog" aria-modal="true" aria-labelledby="wmp-title" aria-hidden="true">
+  <div id="wmp-window" class="wmp-window wmp-default">
+    <div class="wmp-header">
+      <div class="wmp-meta">
+        <p id="wmp-title" class="wmp-title">Vista previa de testigo</p>
+        <p id="wmp-subtitle" class="wmp-subtitle"></p>
+      </div>
+      <div class="wmp-actions">
+        <a id="wmp-external" class="wmp-external" href="#" target="_blank" rel="noopener noreferrer">
+          Abrir original ↗
+        </a>
+        <button id="wmp-close-btn" class="wmp-close" type="button" aria-label="Cerrar mini reproductor" title="Cerrar (Esc)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="wmp-body" class="wmp-body"></div>
+    <div class="wmp-footer">
+      Si la plataforma bloquea la vista previa embebida, usa <strong>Abrir original ↗</strong>.
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const CONTAINER_SELECTOR = '#sec-testigos';
+  const backdrop = document.getElementById('witness-mini-backdrop');
+  const win = document.getElementById('wmp-window');
+  const titleEl = document.getElementById('wmp-title');
+  const subtitleEl = document.getElementById('wmp-subtitle');
+  const externalLink = document.getElementById('wmp-external');
+  const closeBtn = document.getElementById('wmp-close-btn');
+  const bodyEl = document.getElementById('wmp-body');
+
+  let lastFocusedEl = null;
+  let loadTimer = null;
+
+  function parseWitnessUrl(rawUrl) {
+    let parsed;
+    try {
+      parsed = new URL(rawUrl, window.location.href);
+    } catch {
+      return null;
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+
+    const host = parsed.hostname.replace(/^(www\.|m\.|music\.)/, '').toLowerCase();
+    const path = parsed.pathname;
+
+    if (host === 'youtu.be' || host === 'youtube.com') {
+      let id = null;
+      let isShort = false;
+      if (host === 'youtu.be') {
+        id = path.replace(/^\/+/, '').split('/')[0];
+      } else if (path === '/watch') {
+        id = parsed.searchParams.get('v');
+      } else {
+        const m = /^\/(shorts|embed)\/([A-Za-z0-9_-]+)/.exec(path);
+        if (m) {
+          isShort = m[1] === 'shorts';
+          id = m[2];
+        }
+      }
+      if (id && /^[A-Za-z0-9_-]{6,20}$/.test(id)) {
+        return {
+          type: 'embed',
+          platform: isShort ? 'YouTube Shorts' : 'YouTube',
+          url: parsed.href,
+          embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`,
+          sizeClass: isShort ? 'wmp-vertical' : 'wmp-video'
+        };
+      }
+    }
+
+    if (host === 'vm.tiktok.com' || host === 'vt.tiktok.com') {
+      return {
+        type: 'fallback',
+        platform: 'TikTok',
+        url: parsed.href,
+        sizeClass: 'wmp-default',
+        reason: 'Este enlace corto de TikTok requiere redirección y no puede reproducirse directamente en el mini reproductor.'
+      };
+    }
+    if (host === 'tiktok.com') {
+      const m = /\/video\/(\d+)/.exec(path);
+      if (m) {
+        return {
+          type: 'embed',
+          platform: 'TikTok',
+          url: parsed.href,
+          embedUrl: `https://www.tiktok.com/embed/v2/${m[1]}`,
+          sizeClass: 'wmp-vertical'
+        };
+      }
+      return {
+        type: 'fallback',
+        platform: 'TikTok',
+        url: parsed.href,
+        sizeClass: 'wmp-default',
+        reason: 'Este enlace de TikTok no incluye un ID de video embebible (por ejemplo, perfil o carrusel).'
+      };
+    }
+
+    if (host === 'instagram.com') {
+      const m = /^\/(?:[A-Za-z0-9._]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/.exec(path);
+      if (m) {
+        const kind = m[1] === 'reels' ? 'reel' : m[1];
+        return {
+          type: 'embed',
+          platform: kind === 'reel' ? 'Instagram Reel' : 'Instagram',
+          url: parsed.href,
+          embedUrl: `https://www.instagram.com/${kind}/${m[2]}/embed/`,
+          sizeClass: kind === 'reel' ? 'wmp-vertical' : 'wmp-default'
+        };
+      }
+      return {
+        type: 'fallback',
+        platform: 'Instagram',
+        url: parsed.href,
+        sizeClass: 'wmp-default',
+        reason: 'Instagram solo permite vista previa embebida para Reels y publicaciones públicas.'
+      };
+    }
+
+    if (host === 'open.spotify.com') {
+      const m = /^\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/.exec(path);
+      if (m) {
+        const isCompact = m[1] === 'track' || m[1] === 'episode';
+        return {
+          type: 'embed',
+          platform: 'Spotify',
+          url: parsed.href,
+          embedUrl: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`,
+          sizeClass: isCompact ? 'wmp-spotify wmp-spotify-compact' : 'wmp-spotify'
+        };
+      }
+    }
+
+    if (/\.(mp4|webm|ogg|mov)$/i.test(path)) {
+      return { type: 'video', platform: 'Video', url: parsed.href, sizeClass: 'wmp-video' };
+    }
+    if (/\.(jpe?g|png|webp|gif)$/i.test(path)) {
+      return { type: 'image', platform: 'Imagen', url: parsed.href, sizeClass: 'wmp-default' };
+    }
+
+    return {
+      type: 'generic',
+      platform: host,
+      url: parsed.href,
+      embedUrl: parsed.href,
+      sizeClass: 'wmp-default'
+    };
+  }
+
+  function renderFallback(info) {
+    const box = document.createElement('div');
+    box.className = 'wmp-fallback';
+
+    const msg = document.createElement('p');
+    msg.textContent = info.reason || 'Vista previa no disponible para este enlace.';
+    box.appendChild(msg);
+
+    const btn = document.createElement('a');
+    btn.className = 'wmp-fallback-btn';
+    btn.href = info.url;
+    btn.target = '_blank';
+    btn.rel = 'noopener noreferrer';
+    btn.textContent = `Abrir en ${info.platform} ↗`;
+    box.appendChild(btn);
+
+    bodyEl.appendChild(box);
+  }
+
+  function openPlayer(rawUrl, linkLabel) {
+    const info = parseWitnessUrl(rawUrl);
+    if (!info) return;
+
+    lastFocusedEl = document.activeElement;
+    clearTimeout(loadTimer);
+    bodyEl.innerHTML = '';
+
+    win.className = `wmp-window ${info.sizeClass}`;
+    titleEl.textContent = (linkLabel && linkLabel.trim()) ? `${info.platform} · ${linkLabel.trim()}` : info.platform;
+    subtitleEl.textContent = info.url;
+    externalLink.href = info.url;
+
+    if (info.type === 'fallback') {
+      renderFallback(info);
+    } else if (info.type === 'video') {
+      const video = document.createElement('video');
+      video.src = info.url;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      bodyEl.appendChild(video);
+    } else if (info.type === 'image') {
+      const img = document.createElement('img');
+      img.src = info.url;
+      img.alt = linkLabel || 'Vista previa del testigo';
+      bodyEl.appendChild(img);
+    } else {
+      const loader = document.createElement('div');
+      loader.className = 'wmp-loading';
+      loader.textContent = 'Cargando vista previa…';
+      bodyEl.appendChild(loader);
+
+      const iframe = document.createElement('iframe');
+      iframe.src = info.embedUrl;
+      iframe.title = `Vista previa de ${info.platform}`;
+      iframe.loading = 'eager';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
+      iframe.allowFullscreen = true;
+
+      if (info.type === 'generic') {
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+      }
+
+      const hideLoader = () => {
+        clearTimeout(loadTimer);
+        if (loader.parentNode) loader.remove();
+      };
+      iframe.addEventListener('load', hideLoader, { once: true });
+      loadTimer = setTimeout(hideLoader, 5000);
+
+      bodyEl.appendChild(iframe);
+    }
+
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+
+  window.openWitnessMiniPlayer = openPlayer;
+
+  function closePlayer() {
+    if (!backdrop.classList.contains('is-open')) return;
+    clearTimeout(loadTimer);
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    bodyEl.innerHTML = '';
+    document.body.style.overflow = '';
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest(`${CONTAINER_SELECTOR} a[href]`);
+    if (!link || link.hasAttribute('data-no-mini-player')) return;
+
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+    const rowLabel = link.dataset.title || link.textContent || '';
+    e.preventDefault();
+    openPlayer(link.href, rowLabel);
+  });
+
+  closeBtn.addEventListener('click', closePlayer);
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closePlayer();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePlayer();
+  });
+})();
 </script>
 </body>
 </html>
