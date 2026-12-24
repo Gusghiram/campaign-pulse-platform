@@ -767,10 +767,13 @@ body {
 
     <!-- 01. RESUMEN EJECUTIVO & HALLAZGOS -->
     <section id="sec-resumen" class="space-y-4">
-      <div class="flex items-baseline justify-between">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <span class="text-xs font-mono-num text-[#9FA1A5] tracking-widest">01 · RESUMEN EJECUTIVO</span>
           <h2 id="headline-summary" class="font-display text-2xl sm:text-3xl font-bold mt-1">—</h2>
+        </div>
+        <div id="summary-snapshot-badge" class="text-xs font-mono-num text-[#9FA1A5] bg-white/[0.04] border border-white/10 px-3 py-1 rounded-full">
+          Último corte: —
         </div>
       </div>
 
@@ -786,6 +789,89 @@ body {
         <div class="card-surface rounded-xl p-5">
           <div class="text-xs font-mono-num text-[#9FA1A5] mb-2">03 · OPORTUNIDAD FASE 2</div>
           <p id="takeaway-3" class="text-sm text-neutral-200 leading-relaxed">—</p>
+        </div>
+      </div>
+
+      <!-- CRECIMIENTO ACUMULADO (INICIO -> ÚLTIMO DÍA CON DATOS) -->
+      <div class="card-surface rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-white/[0.07] pb-3">
+          <div>
+            <div class="text-[11px] font-mono-num uppercase tracking-wider text-[#9FA1A5]">Crecimiento de campaña (acumulado)</div>
+            <div id="growth-range-label" class="font-display text-sm font-semibold text-white mt-0.5">Inicio → Último corte: N/A</div>
+          </div>
+          <button id="btn-toggle-history" type="button" onclick="toggleHistoryGraph()" class="inline-flex items-center gap-1.5 bg-[#161719] hover:bg-white/10 border border-white/15 text-xs font-mono-num text-white px-3 py-1.5 rounded-lg transition cursor-pointer self-start sm:self-auto">
+            <span id="btn-toggle-history-label">Ocultar historial</span>
+            <span id="btn-toggle-history-chevron">▴</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="bg-[#161719] border border-white/[0.07] rounded-lg p-3">
+            <div class="text-[10px] font-mono-num uppercase text-[#9FA1A5]">Vistas</div>
+            <div id="growth-views-delta" class="font-display text-lg font-bold text-white mt-0.5">N/A</div>
+            <div id="growth-views-pct" class="text-[11px] font-mono-num text-[#9FA1A5]">N/A</div>
+          </div>
+          <div class="bg-[#161719] border border-white/[0.07] rounded-lg p-3">
+            <div class="text-[10px] font-mono-num uppercase text-[#9FA1A5]">Interacciones</div>
+            <div id="growth-interactions-delta" class="font-display text-lg font-bold text-white mt-0.5">N/A</div>
+            <div id="growth-interactions-pct" class="text-[11px] font-mono-num text-[#9FA1A5]">N/A</div>
+          </div>
+          <div class="bg-[#161719] border border-white/[0.07] rounded-lg p-3">
+            <div class="text-[10px] font-mono-num uppercase text-[#9FA1A5]">Likes</div>
+            <div id="growth-likes-delta" class="font-display text-lg font-bold text-white mt-0.5">N/A</div>
+            <div id="growth-likes-pct" class="text-[11px] font-mono-num text-[#9FA1A5]">N/A</div>
+          </div>
+          <div class="bg-[#161719] border border-white/[0.07] rounded-lg p-3">
+            <div class="text-[10px] font-mono-num uppercase text-[#9FA1A5]">Compartidos</div>
+            <div id="growth-shares-delta" class="font-display text-lg font-bold text-white mt-0.5">N/A</div>
+            <div id="growth-shares-pct" class="text-[11px] font-mono-num text-[#9FA1A5]">N/A</div>
+          </div>
+          <div class="bg-[#161719] border border-white/[0.07] rounded-lg p-3">
+            <div class="text-[10px] font-mono-num uppercase text-[#9FA1A5]">Comentarios</div>
+            <div id="growth-comments-delta" class="font-display text-lg font-bold text-white mt-0.5">N/A</div>
+            <div id="growth-comments-pct" class="text-[11px] font-mono-num text-[#9FA1A5]">N/A</div>
+          </div>
+        </div>
+
+        <!-- HISTORIAL EXPANDIBLE / RETRÁCTIL -->
+        <div id="history-chart-wrapper" class="pt-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-[11px] font-mono-num uppercase tracking-wider text-[#9FA1A5]">Historial de métricas a visualizar:</div>
+            <div id="history-metric-controls" class="flex flex-wrap items-center gap-2 text-xs font-mono-num">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161719] border border-white/15 cursor-pointer select-none">
+                <input type="checkbox" data-metric="views" checked onchange="renderHistoryChart()" class="accent-white cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-white"></span>
+                <span>Vistas</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161719] border border-white/15 cursor-pointer select-none">
+                <input type="checkbox" data-metric="interactions" checked onchange="renderHistoryChart()" class="accent-sky-400 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span>Interacciones</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161719] border border-white/15 cursor-pointer select-none">
+                <input type="checkbox" data-metric="likes" onchange="renderHistoryChart()" class="accent-emerald-400 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Likes</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161719] border border-white/15 cursor-pointer select-none">
+                <input type="checkbox" data-metric="shares" onchange="renderHistoryChart()" class="accent-amber-400 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>Compartidos</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161719] border border-white/15 cursor-pointer select-none">
+                <input type="checkbox" data-metric="comments" onchange="renderHistoryChart()" class="accent-violet-400 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                <span>Comentarios</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="h-64 relative bg-[#161719] border border-white/[0.06] rounded-lg p-3">
+            <canvas id="chart-metrics-history"></canvas>
+            <div id="empty-chart-history" class="hidden absolute inset-0 flex items-center justify-center text-xs font-mono-num text-[#6E7177]">
+              Selecciona al menos una métrica o carga datos históricos
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -885,7 +971,6 @@ body {
       </div>
 
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <!-- Left: Top 5 Views -->
         <div class="card-surface rounded-xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -903,7 +988,6 @@ body {
           <div id="c3d-viewed-dots" class="c3d-dots"></div>
         </div>
 
-        <!-- Right: Top 5 Interactions -->
         <div class="card-surface rounded-xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -969,7 +1053,7 @@ body {
 // ============================================================================
 // CONFIGURACIÓN, HELPERS SEGUROS Y ESTADO GLOBAL
 // ============================================================================
-const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxjFYJAwVmd7YbDYooBX7FzEFoMeoMLhbzTG6E7D9lc_vzhmqu6IaQA_s9UL8MzW8dX/exec';
+const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbx0hEzMMRpM85sdixHr1K0tX5V45m82L1FAF-0M4jAPgnUAq7NVEozSP0TwtmH7lEiG/exec';
 
 const safeStorage = {
   get(key) {
@@ -1000,6 +1084,7 @@ let rawPostsData = [];
 let rawSpotifyData = [];
 let charts = {};
 let loginInFlight = false;
+let historySeriesCache = [];
 
 const c3dState = {
   viewed: { items: [], active: 0 },
@@ -1251,22 +1336,15 @@ async function attemptLogin(email, password) {
 
     const rrssSource = json.posts || json.rrss || json.data;
     const rrssRows = Array.isArray(rrssSource) ? rrssSource : [];
-    const latestOnly = rrssRows.some(r => typeof r.is_latest_snapshot === 'boolean')
-      ? rrssRows.filter(r => r.is_latest_snapshot === true)
-      : rrssRows;
-
     const spotifySource = json.spotify || json.streams;
-    rawPostsData = normalizePosts(latestOnly);
+
+    // Conservamos todas las fechas para historial y crecimiento; el resumen siempre toma el último corte
+    rawPostsData = normalizePosts(rrssRows);
     rawSpotifyData = Array.isArray(spotifySource) ? spotifySource : [];
 
     populateFilterDropdowns();
     applyURLQueryParams();
     renderDashboard();
-
-    if (rrssRows.length > 0 && latestOnly.length === 0) {
-      document.getElementById('status-cutoff').textContent =
-        'Aviso: BigQuery devolvió filas pero ninguna tiene is_latest_snapshot = true.';
-    }
 
     document.getElementById('login-overlay').classList.add('hidden');
     document.getElementById('login-password').value = '';
@@ -1288,6 +1366,7 @@ function logout() {
   sessionCreds = { email: '', password: '' };
   rawPostsData = [];
   rawSpotifyData = [];
+  historySeriesCache = [];
 
   Object.keys(charts).forEach(k => {
     if (charts[k]) charts[k].destroy();
@@ -1320,12 +1399,23 @@ function bindFilterEvents() {
       renderDashboard();
     });
   });
-  document.getElementById('search-witness')?.addEventListener('input', () => renderWitnessTable(getFilteredData()));
+  document.getElementById('search-witness')?.addEventListener('input', () => renderWitnessTable(getLatestSnapshotRows(getFilteredData()).rows));
 }
 
 function toggleMobileKPIs() {
   const grid = document.getElementById('sticky-kpi-grid');
   grid.classList.toggle('hidden');
+}
+
+function toggleHistoryGraph() {
+  const wrapper = document.getElementById('history-chart-wrapper');
+  const label = document.getElementById('btn-toggle-history-label');
+  const chevron = document.getElementById('btn-toggle-history-chevron');
+  if (!wrapper) return;
+  const isHidden = wrapper.classList.toggle('hidden');
+  if (label) label.textContent = isHidden ? 'Mostrar historial' : 'Ocultar historial';
+  if (chevron) chevron.textContent = isHidden ? '▾' : '▴';
+  if (!isHidden) renderHistoryChart();
 }
 
 function scrollToWitnesses(e) {
@@ -1347,7 +1437,7 @@ function normalizePosts(rows) {
     likes: Number(r.likes ?? r.me_gusta ?? 0) || 0,
     comments: Number(r.comments ?? r.comentarios ?? 0) || 0,
     shares: Number(r.shares ?? r.compartidos ?? 0) || 0,
-    date: (r.date || r.created_at || r.fecha || r.scraped_at || '').toString().trim()
+    date: (r.date || r.created_at || r.fecha || r.scraped_at || '').toString().trim().slice(0, 10)
   }));
 }
 
@@ -1407,27 +1497,140 @@ function getFilteredData() {
 }
 
 // ============================================================================
+// CÁLCULO ACUMULADO POR FECHA, ÚLTIMO CORTE Y CRECIMIENTO
+// ============================================================================
+function computeCumulativeSeries(rows) {
+  if (!rows.length) {
+    return { dates: [], series: [], latestRows: [], latestDate: '' };
+  }
+
+  const datesSet = new Set(rows.map(r => r.date).filter(Boolean));
+  const dates = Array.from(datesSet).sort((a, b) => a.localeCompare(b));
+
+  if (!dates.length) {
+    const sum = rows.reduce((acc, r) => {
+      acc.views += r.views;
+      acc.likes += r.likes;
+      acc.comments += r.comments;
+      acc.shares += r.shares;
+      return acc;
+    }, { views: 0, likes: 0, comments: 0, shares: 0 });
+    sum.interactions = sum.likes + sum.comments + sum.shares;
+    return {
+      dates: ['Actual'],
+      series: [{ date: 'Actual', ...sum }],
+      latestRows: rows,
+      latestDate: ''
+    };
+  }
+
+  // Carry-forward acumulado por publicación (url/key) para que cada fecha refleje el total acumulado
+  const postLatest = new Map();
+  const byDate = new Map();
+  rows.forEach(r => {
+    const d = r.date || dates[dates.length - 1];
+    if (!byDate.has(d)) byDate.set(d, []);
+    byDate.get(d).push(r);
+  });
+
+  const series = [];
+  let latestRows = [];
+
+  dates.forEach(d => {
+    const dayRows = byDate.get(d) || [];
+    dayRows.forEach((r, idx) => {
+      const key = r.url || `${r.artist}|${r.campaign}|${r.platform}|${idx}`;
+      postLatest.set(key, r);
+    });
+
+    const snapshotRows = Array.from(postLatest.values());
+    let views = 0, likes = 0, comments = 0, shares = 0;
+    snapshotRows.forEach(r => {
+      views += r.views;
+      likes += r.likes;
+      comments += r.comments;
+      shares += r.shares;
+    });
+
+    series.push({
+      date: d,
+      views,
+      likes,
+      comments,
+      shares,
+      interactions: likes + comments + shares
+    });
+
+    if (d === dates[dates.length - 1]) {
+      latestRows = snapshotRows;
+    }
+  });
+
+  return {
+    dates,
+    series,
+    latestRows,
+    latestDate: dates[dates.length - 1]
+  };
+}
+
+function getLatestSnapshotRows(rows) {
+  return computeCumulativeSeries(rows);
+}
+
+function setGrowthMetric(prefix, firstVal, lastVal, hasComparison) {
+  const deltaEl = document.getElementById(`growth-${prefix}-delta`);
+  const pctEl = document.getElementById(`growth-${prefix}-pct`);
+  if (!deltaEl || !pctEl) return;
+
+  if (!hasComparison) {
+    deltaEl.textContent = 'N/A';
+    deltaEl.className = 'font-display text-lg font-bold text-[#9FA1A5] mt-0.5';
+    pctEl.textContent = 'N/A';
+    pctEl.className = 'text-[11px] font-mono-num text-[#9FA1A5]';
+    return;
+  }
+
+  const delta = lastVal - firstVal;
+  const sign = delta > 0 ? '+' : '';
+  deltaEl.textContent = `${sign}${fmtCompact(delta)}`;
+  deltaEl.className = `font-display text-lg font-bold mt-0.5 ${delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+  if (firstVal <= 0) {
+    pctEl.textContent = lastVal > 0 ? 'Nuevo (base 0)' : 'N/A';
+    pctEl.className = 'text-[11px] font-mono-num text-[#9FA1A5]';
+  } else {
+    const pct = ((delta / firstVal) * 100).toFixed(1);
+    pctEl.textContent = `${sign}${pct}% vs inicio`;
+    pctEl.className = `text-[11px] font-mono-num ${delta >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+  }
+}
+
+// ============================================================================
 // RENDERIZADO DEL DASHBOARD WEB
 // ============================================================================
 function renderDashboard() {
-  const rows = getFilteredData();
+  const filteredAll = getFilteredData();
+  const { dates, series, latestRows, latestDate } = computeCumulativeSeries(filteredAll);
+  historySeriesCache = series;
+
   const artistVal = document.getElementById('filter-artist').value;
   const campVal = document.getElementById('filter-campaign').value;
 
-  const titleArtist = artistVal !== 'ALL' ? artistVal : (rows[0]?.artist || 'TAURO');
-  const titleCamp = campVal !== 'ALL' ? campVal : (rows.length ? 'Portafolio de Campañas' : 'Sin resultados');
+  const titleArtist = artistVal !== 'ALL' ? artistVal : (latestRows[0]?.artist || 'TAURO');
+  const titleCamp = campVal !== 'ALL' ? campVal : (latestRows.length ? 'Portafolio de Campañas' : 'Sin resultados');
   document.getElementById('hero-campaign-title').textContent = `${titleArtist} · ${titleCamp}`;
-  document.getElementById('status-record-count').textContent = `${fmtInt(rows.length)} publicaciones activas`;
+  document.getElementById('status-record-count').textContent = `${fmtInt(latestRows.length)} publicaciones activas`;
 
-  const dates = rows.map(r => r.date).filter(Boolean).sort();
-  const latestDate = dates.length ? dates[dates.length - 1] : new Date().toISOString().slice(0, 10);
-  document.getElementById('status-cutoff').textContent = `Corte al ${latestDate}`;
+  const displayDate = latestDate || new Date().toISOString().slice(0, 10);
+  document.getElementById('status-cutoff').textContent = `Corte al ${displayDate}`;
+  document.getElementById('summary-snapshot-badge').textContent = `Último corte: ${displayDate}`;
 
   let views = 0, likes = 0, comments = 0, shares = 0;
   const handles = new Set();
   const platMap = {};
 
-  rows.forEach(r => {
+  latestRows.forEach(r => {
     views += r.views;
     likes += r.likes;
     comments += r.comments;
@@ -1445,7 +1648,7 @@ function renderDashboard() {
   });
 
   const interactions = likes + comments + shares;
-  const avgViews = rows.length ? views / rows.length : 0;
+  const avgViews = latestRows.length ? views / latestRows.length : 0;
   const erViews = views > 0 ? ((interactions / views) * 100).toFixed(1) : '0.0';
   const likesRate = views > 0 ? ((likes / views) * 100).toFixed(1) : '0.0';
   const sharesRate = views > 0 ? ((shares / views) * 100).toFixed(1) : '0.0';
@@ -1463,19 +1666,91 @@ function renderDashboard() {
   document.getElementById('kpi-shares-rate').textContent = `${sharesRate}% de vistas`;
   document.getElementById('kpi-comments').textContent = fmtCompact(comments);
   document.getElementById('kpi-comments-rate').textContent = `${commentsRate}% de vistas`;
-  document.getElementById('kpi-posts').textContent = fmtInt(rows.length);
+  document.getElementById('kpi-posts').textContent = fmtInt(latestRows.length);
   document.getElementById('kpi-accounts').textContent = `${handles.size}+ cuentas`;
 
-  document.getElementById('headline-summary').textContent = `${fmtCompact(views)} vistas en ${fmtInt(rows.length)} publicaciones.`;
-  document.getElementById('takeaway-1').textContent = `El ${erViews}% de las reproducciones generó una interacción directa (like, comentario o compartido).`;
+  document.getElementById('headline-summary').textContent = `${fmtCompact(views)} vistas en ${fmtInt(latestRows.length)} publicaciones.`;
+  document.getElementById('takeaway-1').textContent = `Al ${displayDate}, el ${erViews}% de las reproducciones acumuladas generó una interacción directa.`;
   document.getElementById('takeaway-2').textContent = `La canción viajó por compartidos: ${fmtCompact(shares)} envíos, el ${sharesShare}% de todas las interacciones.`;
   document.getElementById('takeaway-3').textContent = `Se registraron ${fmtInt(comments)} comentarios (${commentsShare}% del total), principal palanca de conversación para Fase 2.`;
 
+  // Crecimiento Inicio -> Último día con datos
+  const hasComparison = series.length >= 2;
+  const firstPoint = series[0];
+  const lastPoint = series[series.length - 1];
+  const rangeLabel = document.getElementById('growth-range-label');
+  if (rangeLabel) {
+    rangeLabel.textContent = hasComparison
+      ? `Inicio (${firstPoint.date}) → Último corte (${lastPoint.date})`
+      : `Inicio → Último corte: N/A (${dates.length === 1 ? `solo 1 día: ${dates[0]}` : 'sin fechas'})`;
+  }
+
+  setGrowthMetric('views', firstPoint?.views || 0, lastPoint?.views || 0, hasComparison);
+  setGrowthMetric('interactions', firstPoint?.interactions || 0, lastPoint?.interactions || 0, hasComparison);
+  setGrowthMetric('likes', firstPoint?.likes || 0, lastPoint?.likes || 0, hasComparison);
+  setGrowthMetric('shares', firstPoint?.shares || 0, lastPoint?.shares || 0, hasComparison);
+  setGrowthMetric('comments', firstPoint?.comments || 0, lastPoint?.comments || 0, hasComparison);
+
+  renderHistoryChart();
   renderCharts(views, likes, shares, comments, interactions, platMap);
-  renderPlatformTable(platMap, rows.length, views, likes, comments, shares, interactions);
+  renderPlatformTable(platMap, latestRows.length, views, likes, comments, shares, interactions);
   renderSpotifyChart();
-  render3DCarousels(rows);
-  renderWitnessTable(rows);
+  render3DCarousels(latestRows);
+  renderWitnessTable(latestRows);
+}
+
+function renderHistoryChart() {
+  const wrapper = document.getElementById('history-chart-wrapper');
+  if (wrapper && wrapper.classList.contains('hidden')) return;
+  if (typeof Chart === 'undefined') return;
+  if (charts.history) charts.history.destroy();
+
+  const emptyEl = document.getElementById('empty-chart-history');
+  const checkedMetrics = Array.from(document.querySelectorAll('#history-metric-controls input[type="checkbox"]:checked'))
+    .map(el => el.dataset.metric);
+
+  if (!historySeriesCache.length || !checkedMetrics.length) {
+    if (emptyEl) emptyEl.classList.remove('hidden');
+    return;
+  }
+  if (emptyEl) emptyEl.classList.add('hidden');
+
+  const meta = {
+    views:        { label: 'Vistas',        color: '#FFFFFF' },
+    interactions: { label: 'Interacciones', color: '#38BDF8' },
+    likes:        { label: 'Likes',         color: '#34D399' },
+    shares:       { label: 'Compartidos',   color: '#FBBF24' },
+    comments:     { label: 'Comentarios',   color: '#A78BFA' }
+  };
+
+  const labels = historySeriesCache.map(pt => pt.date);
+  const datasets = checkedMetrics.map(m => ({
+    label: meta[m].label,
+    data: historySeriesCache.map(pt => pt[m]),
+    borderColor: meta[m].color,
+    backgroundColor: meta[m].color,
+    tension: 0.28,
+    pointRadius: 3,
+    fill: false
+  }));
+
+  const canvas = document.getElementById('chart-metrics-history');
+  if (!canvas) return;
+
+  charts.history = new Chart(canvas, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: '#D1D5DB', font: { family: 'DM Mono', size: 11 } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } },
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9FA1A5', font: { family: 'DM Mono', size: 11 } } }
+      }
+    }
+  });
 }
 
 // ============================================================================
@@ -2004,7 +2279,8 @@ async function exportFullReportToPDF() {
   }
 
   try {
-    const rows = getFilteredData();
+    const filteredAll = getFilteredData();
+    const { latestRows: rows, series, latestDate } = computeCumulativeSeries(filteredAll);
     if (!rows.length) {
       alert('No hay datos filtrados para exportar.');
       return;
@@ -2020,22 +2296,17 @@ async function exportFullReportToPDF() {
     const rawCampFile = (campSel !== 'ALL' ? campSel : (rows[0]?.campaign || 'CAMPAÑA')).toUpperCase();
 
     const now = new Date();
-    const cutoffDate = now.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
+    const cutoffDate = latestDate || now.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
     const monthYear = now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }).toUpperCase();
-    const shortCutoff = now.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: '2-digit' });
 
     let totalViews = 0, totalLikes = 0, totalComments = 0, totalShares = 0;
     const platforms = {};
-    const handles = new Set();
 
     rows.forEach(r => {
       totalViews += r.views;
       totalLikes += r.likes;
       totalComments += r.comments;
       totalShares += r.shares;
-
-      const handleMatch = (r.url || '').match(/@([a-zA-Z0-9._]+)/);
-      if (handleMatch) handles.add(handleMatch[1]);
 
       if (!platforms[r.platform]) {
         platforms[r.platform] = { pubs: 0, views: 0, likes: 0, comments: 0, shares: 0 };
@@ -2051,13 +2322,14 @@ async function exportFullReportToPDF() {
     const totalInteractions = totalLikes + totalComments + totalShares;
     const avgViews = totalPubs > 0 ? totalViews / totalPubs : 0;
     const erViews = totalViews > 0 ? ((totalInteractions / totalViews) * 100).toFixed(1) : '0.0';
-    const likesRate = totalViews > 0 ? ((totalLikes / totalViews) * 100).toFixed(1) : '0.0';
     const sharesRate = totalViews > 0 ? ((totalShares / totalViews) * 100).toFixed(1) : '0.0';
-    const commentsRate = totalViews > 0 ? ((totalComments / totalViews) * 100).toFixed(2) : '0.00';
-
-    const likesShare = totalInteractions > 0 ? ((totalLikes / totalInteractions) * 100).toFixed(1) : '0.0';
     const sharesShare = totalInteractions > 0 ? ((totalShares / totalInteractions) * 100).toFixed(1) : '0.0';
     const commentsShare = totalInteractions > 0 ? ((totalComments / totalInteractions) * 100).toFixed(1) : '0.0';
+
+    const hasComparison = series.length >= 2;
+    const growthViewsText = hasComparison
+      ? `${series[series.length - 1].views - series[0].views >= 0 ? '+' : ''}${fmtCompact(series[series.length - 1].views - series[0].views)} (${series[0].date} → ${series[series.length - 1].date})`
+      : 'N/A';
 
     const platEntries = Object.entries(platforms).sort((a, b) => b[1].pubs - a[1].pubs);
     const platSummaryText = platEntries.map(([k, v]) => `${v.pubs} ${escapeHtml(k.toUpperCase())}`).join(' · ');
@@ -2125,7 +2397,7 @@ async function exportFullReportToPDF() {
 
     slidesHTML.push(`
       <div class="pdf-slide">
-        ${slideHeader('01', 'RESUMEN EJECUTIVO', `${fmtCompact(totalViews)} de vistas, ${fmtInt(totalPubs)} publicaciones.`)}
+        ${slideHeader('01', 'RESUMEN EJECUTIVO', `${fmtCompact(totalViews)} de vistas acumuladas al ${cutoffDate}.`)}
         <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; margin-top:16px;">
           <div class="pdf-card-navy" style="padding:22px;">
             <div style="font-size:12px; color:#9FA1A5; letter-spacing:0.08em;">Vistas totales</div>
@@ -2143,9 +2415,9 @@ async function exportFullReportToPDF() {
             <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5;">${sharesRate}% DE LAS VISTAS</div>
           </div>
           <div class="pdf-card" style="padding:22px;">
-            <div style="font-size:12px; color:#9FA1A5; letter-spacing:0.08em;">Publicaciones</div>
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:42px; font-weight:700; margin:10px 0 6px;">${fmtInt(totalPubs)}</div>
-            <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5;">${platSummaryText}</div>
+            <div style="font-size:12px; color:#9FA1A5; letter-spacing:0.08em;">Crecimiento vistas</div>
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:700; margin:14px 0 6px;">${escapeHtml(growthViewsText)}</div>
+            <div style="font-family:'DM Mono',monospace; font-size:11px; color:#9FA1A5;">INICIO → ÚLTIMO CORTE</div>
           </div>
         </div>
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:16px;">
